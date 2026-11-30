@@ -38,7 +38,8 @@ class Categories extends Export
 
     /**
      * The import finds a row's parent among the categories there before it, so write every category after its
-     * parent, keeping the requested order within each level.
+     * parent, keeping the requested order within each level. A lazy collection, as the queued writer takes no
+     * other.
      */
     protected function parentsFirst($categories)
     {
@@ -57,6 +58,6 @@ class Categories extends Export
             return $level;
         };
 
-        return $categories->sortBy($level)->values();
+        return $categories->sortBy($level)->values()->lazy();
     }
 }
