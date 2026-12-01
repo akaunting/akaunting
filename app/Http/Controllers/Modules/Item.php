@@ -142,6 +142,9 @@ class Item extends Controller
         try {
             $path = $this->dispatch(new DownloadFile($request['alias'], $request['version']));
 
+            // The steps after it take only this folder
+            session([$request['alias'] . '_install_path' => $path]);
+
             $json = [
                 'success' => true,
                 'error' => false,
@@ -205,6 +208,8 @@ class Item extends Controller
     {
         try {
             $this->dispatch(new CopyFiles($request['alias'], $request['path']));
+
+            session()->forget($request['alias'] . '_install_path');
 
             event(new \App\Events\Module\Copied($request['alias'], company_id()));
 

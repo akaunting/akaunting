@@ -31,7 +31,7 @@ class CopyFiles extends Job
      */
     public function handle()
     {
-        if (empty($this->path)) {
+        if (! is_string($this->path) || ! preg_match(DownloadFile::TEMP_PATH, $this->path)) {
             throw new \Exception(trans('modules.errors.file_copy', ['module' => $this->alias]));
         }
 

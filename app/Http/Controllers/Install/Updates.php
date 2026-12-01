@@ -188,6 +188,9 @@ class Updates extends Controller
         try {
             $path = $this->dispatch(new DownloadFile($request['alias'], $request['version']));
 
+            // The steps after it take only this folder
+            session([$request['alias'] . '_install_path' => $path]);
+
             event(new UpdateDownloaded($request['alias'], $request['version'], $request['installed']));
 
             $json = [
@@ -259,6 +262,8 @@ class Updates extends Controller
 
         try {
             $path = $this->dispatch(new CopyFiles($request['alias'], $request['path']));
+
+            session()->forget($request['alias'] . '_install_path');
 
             event(new UpdateCopied($request['alias'], $request['version'], $request['installed']));
 

@@ -16,6 +16,12 @@ class DownloadFile extends Job
     protected $version;
 
     /**
+     * The name of the folder each download gets in the temp folder; the steps after it take only such a
+     * name, not the other folders there, like the ones of the bulk actions.
+     */
+    public const TEMP_PATH = '/^temp-[a-f0-9]{32}$/';
+
+    /**
      * Create a new job instance.
      *
      * @param  $alias
@@ -46,7 +52,7 @@ class DownloadFile extends Job
             throw new \Exception($json->message);
         }
 
-        $path = 'temp-' . md5(mt_rand());
+        $path = 'temp-' . bin2hex(random_bytes(16));
         $temp_path = storage_path('app/temp/' . $path);
 
         $file_path = $temp_path . '/upload.zip';

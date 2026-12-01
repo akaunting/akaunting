@@ -31,7 +31,7 @@ class UnzipFile extends Job
      */
     public function handle()
     {
-        if (empty($this->path)) {
+        if (! is_string($this->path) || ! preg_match(DownloadFile::TEMP_PATH, $this->path)) {
             throw new \Exception(trans('modules.errors.unzip', ['module' => $this->alias]));
         }
 
@@ -42,7 +42,7 @@ class UnzipFile extends Job
         // Unzip the file
         $zip = new ZipArchive();
 
-        if (!$zip->open($file)) {
+        if ($zip->open($file) !== true) {
             throw new \Exception(trans('modules.errors.unzip', ['module' => $this->alias]));
         }
 

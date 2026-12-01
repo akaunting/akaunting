@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Module;
 
 use App\Abstracts\Http\FormRequest;
+use App\Jobs\Install\DownloadFile;
 
 class Install extends FormRequest
 {
@@ -23,8 +24,16 @@ class Install extends FormRequest
         $route_name = optional($this->route())->getName();
 
         if (in_array($route_name, ['apps.unzip', 'apps.copy', 'updates.unzip', 'updates.copy'], true)) {
-            // Download step generates paths in temp-<md5> format.
-            $rules['path'] = 'required|regex:/^temp-[a-f0-9]{32}$/';
+            // Only the folder the download step of this session made
+            $rules['path'] = [
+                'required',
+                'regex:' . DownloadFile::TEMP_PATH,
+                function ($attribute, $value, $fail) {
+                    if ($value !== session($this->get('alias') . '_install_path')) {
+                        $fail(trans('validation.in', ['attribute' => $attribute]));
+                    }
+                },
+            ];
         } else {
             // Path is not needed for download/install/finish endpoints.
             $rules['path'] = 'nullable';
