@@ -50,6 +50,26 @@ const app = new Vue({
        }
     },
 
+    computed: {
+        // The header checkbox: checked when every listed transaction is, and checking or
+        // unchecking it does the same to all of them
+        all_cleared: {
+            get() {
+                let keys = Object.keys(this.form.transactions || {});
+
+                return keys.length > 0 && keys.every((key) => this.form.transactions[key] && this.form.transactions[key] !== 'false');
+            },
+
+            set(value) {
+                Object.keys(this.form.transactions || {}).forEach((key) => {
+                    this.form.transactions[key] = value;
+                });
+
+                this.onCalculate();
+            },
+        },
+    },
+
     methods: {
         setDueMinDate(date) {
             this.min_due_date = date;

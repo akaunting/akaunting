@@ -114,7 +114,7 @@
                                 </x-table.th>
 
                                 <x-table.th kind="amount" class="none-truncate">
-                                    {{ trans('general.clear') }}
+                                    <x-reconciliations.select-all :transactions="$transactions" />
                                 </x-table.th>
                             </x-table.tr>
                         </x-table.thead>
