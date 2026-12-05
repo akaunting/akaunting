@@ -53,7 +53,9 @@ class UpdateTax extends Job implements ShouldUpdate
         $rels = [
             'items' => 'items',
             'invoice_items' => 'invoices',
+            'invoice_recurring_items' => 'recurring_invoices',
             'bill_items' => 'bills',
+            'bill_recurring_items' => 'recurring_bills',
             'transactions' => 'transactions',
         ];
 

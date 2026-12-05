@@ -67,6 +67,11 @@ class Currency extends Model
         return $this->documents()->where('documents.type', Document::BILL_TYPE);
     }
 
+    public function bill_recurring()
+    {
+        return $this->documents()->where('documents.type', Document::BILL_RECURRING_TYPE);
+    }
+
     public function contacts()
     {
         return $this->hasMany('App\Models\Common\Contact', 'currency_code', 'code');
@@ -90,6 +95,11 @@ class Currency extends Model
     public function invoices()
     {
         return $this->documents()->where('documents.type', Document::INVOICE_TYPE);
+    }
+
+    public function invoice_recurring()
+    {
+        return $this->documents()->where('documents.type', Document::INVOICE_RECURRING_TYPE);
     }
 
     public function transactions()

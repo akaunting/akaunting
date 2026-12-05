@@ -44,7 +44,9 @@ class DeleteCurrency extends Job implements ShouldDelete
             'customers' => 'customers',
             'vendors' => 'vendors',
             'invoices' => 'invoices',
+            'invoice_recurring' => 'recurring_invoices',
             'bills' => 'bills',
+            'bill_recurring' => 'recurring_bills',
             'transactions' => 'transactions',
         ];
 
