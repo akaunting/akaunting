@@ -107,6 +107,11 @@ class Currency extends Model
         return $this->hasMany('App\Models\Banking\Transaction', 'currency_code', 'code');
     }
 
+    public function transaction_recurring()
+    {
+        return $this->transactions()->isRecurring();
+    }
+
     public function vendors()
     {
         return $this->contacts()->whereIn('contacts.type', (array) $this->getVendorTypes());

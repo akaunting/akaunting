@@ -70,6 +70,7 @@ class UpdateCurrency extends Job implements ShouldUpdate
             'bills' => 'bills',
             'bill_recurring' => 'recurring_bills',
             'transactions' => 'transactions',
+            'transaction_recurring' => 'recurring_transactions',
         ];
 
         $relationships = $this->countRelationships($this->model, $rels);

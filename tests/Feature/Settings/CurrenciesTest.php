@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Jobs\Banking\CreateTransaction;
+use App\Jobs\Banking\DeleteTransaction;
 use App\Jobs\Document\CreateDocument;
 use App\Jobs\Document\DeleteDocument;
 use App\Jobs\Setting\CreateCurrency;
+use App\Models\Banking\Transaction;
 use App\Models\Common\Contact;
 use App\Models\Document\Document;
 use App\Models\Setting\Currency;
@@ -246,6 +249,62 @@ class CurrenciesTest extends FeatureTestCase
         $request['items'][0]['currency'] = $currency->code;
 
         $this->dispatch(new CreateDocument($request));
+
+        return $currency;
+    }
+
+    public function testItShouldNotDeleteCurrencyUsedByRecurringExpense()
+    {
+        $currency = $this->createCurrencyUsedByRecurringExpense();
+
+        $this->loginAs()
+            ->delete(route('currencies.destroy', $currency->id))
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('danger');
+
+        $this->assertNotSoftDeleted($currency);
+    }
+
+    public function testItShouldNotDisableCurrencyUsedByRecurringExpense()
+    {
+        $currency = $this->createCurrencyUsedByRecurringExpense();
+
+        $response = $this->loginAs()
+            ->get(route('currencies.disable', $currency->id))
+            ->assertStatus(200)
+            ->assertJson(['success' => false]);
+
+        $this->assertStringContainsString('recurring transaction', $response->json('message'));
+
+        $this->assertTrue($currency->fresh()->enabled);
+    }
+
+    public function testItShouldDeleteCurrencyOfDeletedRecurringExpense()
+    {
+        $currency = $this->createCurrencyUsedByRecurringExpense();
+
+        $this->dispatch(new DeleteTransaction($currency->transaction_recurring()->first()));
+
+        $this->loginAs()
+            ->delete(route('currencies.destroy', $currency->id))
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+
+        $this->assertSoftDeleted($currency);
+    }
+
+    public function createCurrencyUsedByRecurringExpense(): Currency
+    {
+        $currency = $this->dispatch(new CreateCurrency($this->getRequest()));
+
+        // The template stays in the default account, so its currency is the only link to this one.
+        $request = Transaction::factory()->expense()->recurring()->raw();
+        $request['currency_code'] = $currency->code;
+        $request['currency_rate'] = $currency->rate;
+
+        $this->dispatch(new CreateTransaction($request));
 
         return $currency;
     }
