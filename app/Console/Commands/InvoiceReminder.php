@@ -38,13 +38,14 @@ class InvoiceReminder extends Command
 
         $today = Date::today();
 
-        $start_date = $today->copy()->subMonth()->toDateString() . ' 00:00:00';
+        // The days after the due date are up to each company, so an invoice overdue by any number of days may be reminded,
+        // but not one due over a week from now
         $end_date = $today->copy()->addWeek()->toDateString() . ' 23:59:59';
 
         // Get all companies
-        $companies = Company::whereHas('invoices', function (Builder $query) use ($start_date, $end_date) {
+        $companies = Company::whereHas('invoices', function (Builder $query) use ($end_date) {
                                 $query->allCompanies();
-                                $query->whereBetween('due_at', [$start_date, $end_date]);
+                                $query->where('due_at', '<=', $end_date);
                                 $query->accrued();
                                 $query->notPaid();
                             })
