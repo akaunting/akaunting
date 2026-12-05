@@ -4,7 +4,10 @@ namespace Tests\Feature\Common;
 
 use App\Exports\Common\Items as Export;
 use App\Jobs\Common\CreateItem;
+use App\Jobs\Document\CreateDocument;
+use App\Jobs\Document\DeleteDocument;
 use App\Models\Common\Item;
+use App\Models\Document\Document;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Maatwebsite\Excel\Facades\Excel;
@@ -98,6 +101,63 @@ class ItemsTest extends FeatureTestCase
         $this->assertFlashLevel('success');
 
         $this->assertSoftDeleted('items', $request);
+    }
+
+    public function testItShouldNotDeleteItemUsedByRecurringInvoice()
+    {
+        $item = $this->createItemUsedByRecurringDocument(Document::INVOICE_TYPE);
+
+        $this->loginAs()
+            ->delete(route('items.destroy', $item->id))
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('danger');
+
+        $this->assertNotSoftDeleted($item);
+    }
+
+    public function testItShouldNotDeleteItemUsedByRecurringBillWithBulkAction()
+    {
+        $item = $this->createItemUsedByRecurringDocument(Document::BILL_TYPE);
+
+        $this->loginAs()
+            ->post(route('bulk-actions.action', ['group' => 'common', 'type' => 'items']), [
+                'handle' => 'delete',
+                'selected' => [$item->id],
+            ])
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('danger');
+
+        $this->assertNotSoftDeleted($item);
+    }
+
+    public function testItShouldDeleteItemOfDeletedRecurringInvoice()
+    {
+        $item = $this->createItemUsedByRecurringDocument(Document::INVOICE_TYPE);
+
+        $this->dispatch(new DeleteDocument($item->invoice_recurring_items()->first()->document));
+
+        $this->loginAs()
+            ->delete(route('items.destroy', $item->id))
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+
+        $this->assertSoftDeleted($item);
+    }
+
+    public function createItemUsedByRecurringDocument(string $type): Item
+    {
+        $item = $this->dispatch(new CreateItem($this->getRequest()));
+
+        $request = Document::factory()->$type()->items()->recurring()->raw();
+        $request['items'][0]['item_id'] = $item->id;
+        $request['items'][0]['name'] = $item->name;
+
+        $this->dispatch(new CreateDocument($request));
+
+        return $item;
     }
 
     public function testItShouldExportItems()

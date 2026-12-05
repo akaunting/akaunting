@@ -83,7 +83,7 @@ class Items extends BulkAction
     {
         // DeleteItem counts these for every record before deleting it.
         $items = $this->model::with('taxes')
-            ->withCount(['invoice_items', 'bill_items'])
+            ->withCount(['invoice_items', 'invoice_recurring_items', 'bill_items', 'bill_recurring_items'])
             ->find($this->getSelectedInput($request));
 
         foreach ($items as $item) {

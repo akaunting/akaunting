@@ -2,7 +2,12 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Jobs\Banking\CreateTransaction;
+use App\Jobs\Document\CreateDocument;
+use App\Jobs\Document\DeleteDocument;
 use App\Jobs\Setting\CreateCategory;
+use App\Models\Banking\Transaction;
+use App\Models\Document\Document;
 use App\Models\Setting\Category;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\FeatureTestCase;
@@ -115,6 +120,95 @@ class CategoriesTest extends FeatureTestCase
         $this->assertFlashLevel('success');
 
         $this->assertSoftDeleted('categories', $request);
+    }
+
+    public function testItShouldNotDeleteCategoryUsedByRecurringInvoice()
+    {
+        $category = $this->createCategoryUsedByRecurringDocument(Document::INVOICE_TYPE);
+
+        $this->loginAs()
+            ->delete(route('categories.destroy', $category->id))
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('danger');
+
+        $this->assertNotSoftDeleted($category);
+    }
+
+    public function testItShouldNotDisableCategoryUsedByRecurringBill()
+    {
+        $category = $this->createCategoryUsedByRecurringDocument(Document::BILL_TYPE);
+
+        $response = $this->loginAs()
+            ->get(route('categories.disable', $category->id))
+            ->assertStatus(200)
+            ->assertJson(['success' => false]);
+
+        $this->assertStringContainsString('recurring bill', $response->json('message'));
+
+        $this->assertTrue($category->fresh()->enabled);
+    }
+
+    public function testItShouldNotChangeTypeOfCategoryUsedByRecurringExpense()
+    {
+        $category = $this->createCategoryUsedByRecurringExpense();
+
+        $request = [
+            'name' => $category->name,
+            'type' => Category::INCOME_TYPE,
+            'color' => $category->color,
+            'enabled' => 1,
+        ];
+
+        $this->loginAs()
+            ->patch(route('categories.update', $category->id), $request)
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('danger');
+
+        $this->assertEquals(Category::EXPENSE_TYPE, $category->fresh()->type);
+    }
+
+    public function testItShouldDeleteCategoryOfDeletedRecurringInvoice()
+    {
+        $category = $this->createCategoryUsedByRecurringDocument(Document::INVOICE_TYPE);
+
+        $this->dispatch(new DeleteDocument($category->invoice_recurring()->first()));
+
+        $this->loginAs()
+            ->delete(route('categories.destroy', $category->id))
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+
+        $this->assertSoftDeleted($category);
+    }
+
+    public function createCategoryUsedByRecurringDocument(string $type): Category
+    {
+        $category_type = ($type == Document::INVOICE_TYPE) ? 'income' : 'expense';
+
+        $category = $this->dispatch(new CreateCategory(Category::factory()->$category_type()->enabled()->raw()));
+
+        $request = Document::factory()->$type()->items()->recurring()->raw();
+        $request['category_id'] = $category->id;
+        $request['items'][0]['category_id'] = $category->id;
+
+        $this->dispatch(new CreateDocument($request));
+
+        return $category;
+    }
+
+    public function createCategoryUsedByRecurringExpense(): Category
+    {
+        $category = $this->dispatch(new CreateCategory(Category::factory()->expense()->enabled()->raw()));
+
+        $request = Transaction::factory()->expense()->recurring()->raw();
+        $request['category_id'] = $category->id;
+
+        $this->dispatch(new CreateTransaction($request));
+
+        return $category;
     }
 
     public function testItShouldGetNextCategoryCodeInOneQuery()

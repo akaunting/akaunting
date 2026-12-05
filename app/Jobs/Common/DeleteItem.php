@@ -43,7 +43,9 @@ class DeleteItem extends Job implements ShouldDelete
     {
         $rels = [
             'invoice_items' => 'invoices',
+            'invoice_recurring_items' => 'recurring_invoices',
             'bill_items' => 'bills',
+            'bill_recurring_items' => 'recurring_bills',
         ];
 
         return $this->countRelationships($this->model, $rels);

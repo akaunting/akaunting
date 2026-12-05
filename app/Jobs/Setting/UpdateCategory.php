@@ -61,8 +61,11 @@ class UpdateCategory extends Job implements ShouldUpdate
         $rels = [
             'items' => 'items',
             'invoices' => 'invoices',
+            'invoice_recurring' => 'recurring_invoices',
             'bills' => 'bills',
+            'bill_recurring' => 'recurring_bills',
             'transactions' => 'transactions',
+            'transaction_recurring' => 'recurring_transactions',
         ];
 
         return $this->countRelationships($this->model, $rels);
