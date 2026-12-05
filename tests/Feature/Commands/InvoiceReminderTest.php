@@ -39,6 +39,29 @@ class InvoiceReminderTest extends FeatureTestCase
         );
     }
 
+    public function testInvoiceReminderMoreThanAMonthAfterDueDate()
+    {
+        Notification::fake();
+
+        setting(['schedule.invoice_days' => '60']);
+        setting()->save();
+
+        // The only unpaid invoice of the company
+        $invoice = $this->dispatch(new CreateDocument(Document::factory()->invoice()->items()->sent()->raw([
+            'due_at' => Date::now()->subDays(60),
+        ])));
+
+        $this->artisan('reminder:invoice');
+
+        Notification::assertSentTo(
+            $this->user,
+            InvoiceNotification::class,
+            function ($notification, $channels) use ($invoice) {
+                return $notification->invoice->id === $invoice->id;
+            }
+        );
+    }
+
     public function getRequest()
     {
         return Document::factory()->invoice()->items()->sent()->raw([

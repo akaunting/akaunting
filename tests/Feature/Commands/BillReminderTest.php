@@ -39,6 +39,29 @@ class BillReminderTest extends FeatureTestCase
         );
     }
 
+    public function testBillReminderMoreThanAMonthBeforeDueDate()
+    {
+        Notification::fake();
+
+        setting(['schedule.bill_days' => '45']);
+        setting()->save();
+
+        // The only unpaid bill of the company
+        $bill = $this->dispatch(new CreateDocument(Document::factory()->bill()->items()->received()->raw([
+            'due_at' => Date::now()->addDays(45),
+        ])));
+
+        $this->artisan('reminder:bill');
+
+        Notification::assertSentTo(
+            $this->user,
+            BillNotification::class,
+            function ($notification, $channels) use ($bill) {
+                return $notification->bill->id === $bill->id;
+            }
+        );
+    }
+
     public function getRequest()
     {
         return Document::factory()->bill()->items()->received()->raw([

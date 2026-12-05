@@ -38,13 +38,14 @@ class BillReminder extends Command
 
         $today = Date::today();
 
+        // The days before the due date are up to each company, so a bill due in any number of days may be reminded, but
+        // not one overdue by over a week
         $start_date = $today->copy()->subWeek()->toDateString() . ' 00:00:00';
-        $end_date = $today->copy()->addMonth()->toDateString() . ' 23:59:59';
 
         // Get all companies
-        $companies = Company::whereHas('bills', function (Builder $query) use ($start_date, $end_date) {
+        $companies = Company::whereHas('bills', function (Builder $query) use ($start_date) {
                                 $query->allCompanies();
-                                $query->whereBetween('due_at', [$start_date, $end_date]);
+                                $query->where('due_at', '>=', $start_date);
                                 $query->accrued();
                                 $query->notPaid();
                             })
