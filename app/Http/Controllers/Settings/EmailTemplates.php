@@ -58,7 +58,7 @@ class EmailTemplates extends Controller
      */
     public function update(Request $request)
     {
-        $template = EmailTemplate::find($request->id);
+        $template = EmailTemplate::findOrFail($request->id);
 
         $response = $this->ajaxDispatch(new UpdateEmailTemplate($template, $request));
 
@@ -81,7 +81,7 @@ class EmailTemplates extends Controller
 
     public function get()
     {
-        $template = EmailTemplate::find(request()->id);
+        $template = EmailTemplate::findOrFail(request()->id);
 
         $template->tags = trans('settings.email.templates.tags', ['tag_list'=> implode(', ', app($template->class)->getTags())]);
 
