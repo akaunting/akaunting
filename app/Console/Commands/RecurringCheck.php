@@ -11,6 +11,7 @@ use App\Models\Common\Company;
 use App\Models\Common\Recurring;
 use App\Models\Document\Document;
 use App\Utilities\Date;
+use App\Utilities\Numbers;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -169,6 +170,16 @@ class RecurringCheck extends Command
     }
 
     protected function recur(Document|Transaction $template, Date $schedule_date): void
+    {
+        $name = ($template instanceof Transaction) ? 'transactions' : 'documents';
+
+        // The new record takes the next number and sets the one after it in one go, like one made by hand
+        Numbers::transaction($name, function () use ($template, $schedule_date) {
+            $this->recurInTransaction($template, $schedule_date);
+        });
+    }
+
+    protected function recurInTransaction(Document|Transaction $template, Date $schedule_date): void
     {
         DB::transaction(function () use ($template, $schedule_date) {
             if (! $model = $this->getModel($template, $schedule_date)) {

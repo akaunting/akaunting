@@ -316,13 +316,18 @@ class Transaction extends Model
 
     public function onCloning($src, $child = null)
     {
+        $type = $this->type;
+
         if (app()->has(\App\Console\Commands\RecurringCheck::class)) {
             $suffix = '';
+
+            // The new transaction is not a recurring one, so the numbers in use are looked up among all of them
+            $type = $this->getRealTypeOfRecurringTransaction($type);
         } else {
             $suffix = $src->isRecurringTransaction() ? '-recurring' : '';
         }
 
-        $this->number       = $this->getNextTransactionNumber($this->type, $suffix);
+        $this->number       = $this->getNextTransactionNumber($type, $suffix);
         $this->document_id  = null;
         $this->split_id     = null;
 

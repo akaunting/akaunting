@@ -332,7 +332,30 @@ class Document extends Model
         }
 
         $this->status          = 'draft';
-        $this->document_number = app(DocumentNumber::class)->getNextNumber($type, $src->contact);
+        $this->document_number = $this->getFreeDocumentNumber($type, $src->contact);
+    }
+
+    /**
+     * The next number of the type, past the ones in use, as the setting can be behind them.
+     */
+    protected function getFreeDocumentNumber(string $type, $contact): string
+    {
+        $utility = app(DocumentNumber::class);
+
+        $number = (string) $utility->getNextNumber($type, $contact);
+
+        $tried = [];
+
+        // A numbering that gives no number or one it gave before stops, as a numbering of a module may not move on
+        while (($number !== '') && ! isset($tried[$number]) && static::where('type', $type)->where('document_number', $number)->exists()) {
+            $tried[$number] = true;
+
+            $utility->increaseNextNumber($type, $contact);
+
+            $number = (string) $utility->getNextNumber($type, $contact);
+        }
+
+        return $number;
     }
 
     public function getSentAtAttribute(string $value = null)

@@ -32,6 +32,15 @@ return [
         'expire' => env('APP_INVITATIONS_EXPIRE', 7),
     ],
 
+    'numbers' => [
+        // Whether the transactions and documents of a company take their numbers one after another, for
+        // installs whose servers share a cache store that locks, like Redis
+        'lock' => (bool) env('APP_NUMBERS_LOCK', false),
+
+        // Seconds a new transaction or document waits for another one of the company to take its number
+        'lock_wait' => env('APP_NUMBERS_LOCK_WAIT', 10),
+    ],
+
     'throttles' => [
         'api' => env('APP_THROTTLES_API', '60'),
         'oauth' => env('APP_THROTTLES_OAUTH', '60'),
