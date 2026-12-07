@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Setting;
 
 use App\Abstracts\Http\FormRequest;
+use App\Models\Setting\Setting as SettingModel;
 use App\Utilities\Overrider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -86,6 +87,19 @@ class Setting extends FormRequest
 
         if ($this->request->has('color')) {
             $rules['color'] = 'required|string|colour';
+        }
+
+        // A day and a month, like 01-04: the dates of the financial year are built from it
+        if ($this->request->has('financial_start')) {
+            $rules['financial_start'] = 'nullable|string|date_format:d-m';
+        }
+
+        // The API saves a setting as a key and a value, the key in the request or on the setting of the route
+        $route_setting = $this->route('setting');
+        $key = $this->request->get('key', $route_setting instanceof SettingModel ? $route_setting->key : null);
+
+        if ($key === 'localisation.financial_start') {
+            $rules['value'] = 'nullable|string|date_format:d-m';
         }
 
         return $rules;
