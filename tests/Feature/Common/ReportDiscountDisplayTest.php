@@ -141,6 +141,9 @@ class ReportDiscountDisplayTest extends FeatureTestCase
 
         // Not listed as a saved preference either, as it does not apply
         $this->assertNotContains(trans('reports.discount_display.title'), array_column($this->getControls($cash)['readonly'], 'label'));
+
+        // Nor as a search of its own, a chip of the raw term
+        $this->assertNotContains('discount_display:separate', $this->getControls($cash)['extras']);
     }
 
     /**

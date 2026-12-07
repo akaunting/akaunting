@@ -965,8 +965,11 @@ abstract class Report
         $position = count($chips);
 
         foreach (array_diff_key($fields, array_flip($keys)) as $name => $field) {
-            // A setting that does not apply to this run, such as one of the accrual basis on the cash basis
+            // A setting that does not apply to this run, such as one of the accrual basis on the cash basis, is not
+            // listed as a search of its own; the saved setting still applies when the run is on the accrual basis
             if (($field['applies'] ?? true) === false) {
+                $owned[] = $name;
+
                 continue;
             }
 
