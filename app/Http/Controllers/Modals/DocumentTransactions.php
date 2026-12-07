@@ -58,11 +58,11 @@ class DocumentTransactions extends Controller
         // Unknown/misconfigured document types may resolve to an invalid
         // permission shape (e.g. "read-"); fail closed in that case.
         if (empty($permission) || Str::endsWith($permission, '-')) {
-            abort(403, trans('errors.403'));
+            abort(403, trans('errors.message.403'));
         }
 
         if (! user()->can($permission)) {
-            abort(403, trans('errors.403'));
+            abort(403, trans('errors.message.403'));
         }
     }
 

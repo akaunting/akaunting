@@ -125,7 +125,7 @@ class Scripts extends Component
                 'title' => trans('modules.ready'),
                 'recommended_apps' => trans('modules.recommended_apps'),
                 'no_apps' =>  trans('modules.no_apps'),
-                'developer' => trans('modules.developer'),
+                'developer' => trans_choice('general.developers', 1),
                 'from' => trans('general.from'),
                 'apps_managing' =>  trans('modules.apps_managing'),
                 'reviews' => trans('modules.tab.reviews'),
