@@ -177,7 +177,7 @@ class AccountsTest extends FeatureTestCase
         $this->assertEquals($account->currency_code, $account->fresh()->currency_code);
     }
 
-    public function testItShouldDisableAccountWithTransactions()
+    public function testItShouldNotDisableAccountWithTransactions()
     {
         $account = $this->createAccountWithTransaction();
 
@@ -185,6 +185,43 @@ class AccountsTest extends FeatureTestCase
             ->get(route('accounts.disable', $account->id))
             ->assertRedirect();
 
+        $this->assertFlashLevel('danger');
+
+        $this->assertTrue($account->fresh()->enabled);
+
+        // The card does not offer it either
+        $this->assertNotContains(route('accounts.disable', $account->id), array_column($account->fresh()->line_actions, 'url'));
+    }
+
+    public function testItShouldNotDisableAccountUsedByRecurringTransaction()
+    {
+        $account = $this->createAccountUsedByRecurringTransaction();
+
+        $this->loginAs()
+            ->get(route('accounts.disable', $account->id))
+            ->assertRedirect();
+
+        $this->assertFlashLevel('danger');
+
+        $this->assertTrue($account->fresh()->enabled);
+    }
+
+    public function testItShouldUpdateDisabledAccountWithTransactions()
+    {
+        $account = $this->createAccountWithTransaction(false);
+
+        $request = $this->getRequest();
+        $request['name'] = $this->faker->text(10);
+        $request['currency_code'] = $account->currency_code;
+        $request['enabled'] = 0;
+
+        $this->loginAs()
+            ->patch(route('accounts.update', $account->id), $request)
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+
+        $this->assertEquals($request['name'], $account->fresh()->name);
         $this->assertFalse($account->fresh()->enabled);
     }
 
@@ -199,18 +236,21 @@ class AccountsTest extends FeatureTestCase
         $this->assertTrue($account->fresh()->enabled);
     }
 
-    public function testItShouldBulkDisableAccountsWithTransactions()
+    public function testItShouldNotBulkDisableAccountsWithTransactions()
     {
         $account = $this->createAccountWithTransaction();
+
+        $unused = $this->dispatch(new CreateAccount($this->getRequest()));
 
         $this->loginAs()
             ->post(
                 route('bulk-actions.action', ['group' => 'banking', 'type' => 'accounts']),
-                ['handle' => 'disable', 'selected' => [$account->id]]
+                ['handle' => 'disable', 'selected' => [$account->id, $unused->id]]
             )
             ->assertStatus(200);
 
-        $this->assertFalse($account->fresh()->enabled);
+        $this->assertTrue($account->fresh()->enabled);
+        $this->assertFalse($unused->fresh()->enabled);
     }
 
     public function testItShouldBulkUpdateAccountsInDifferentCurrencies()
