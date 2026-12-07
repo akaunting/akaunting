@@ -24,7 +24,11 @@ class Export
 
             //Todo: This improvement solves the filter issue on multiple excel sheets. This solution is a temporary solution.
             if (empty($class->ids) && method_exists($class, 'sheets') && is_array($sheets = $class->sheets())) {
-                $class->ids = ! empty($ids = (new $sheets[array_key_first($sheets)])->collection()->pluck('id')->toArray()) ? $ids : [0];
+                // The ids are the ones of the first sheet, or of the sheet the export names, when its first sheet
+                // lists other records, like the schedules of the recurring templates
+                $sheet = method_exists($class, 'idsSheet') ? $class->idsSheet() : $sheets[array_key_first($sheets)];
+
+                $class->ids = ! empty($ids = (new $sheet)->collection()->pluck('id')->toArray()) ? $ids : [0];
             }
 
             if (should_queue()) {

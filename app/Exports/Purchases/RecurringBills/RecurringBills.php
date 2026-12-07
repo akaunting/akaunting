@@ -33,4 +33,12 @@ class RecurringBills implements WithMultipleSheets
             new RecurringBillTotals($this->ids),
         ];
     }
+
+    /**
+     * The sheet the ids of the export are taken from: the bills, as the first sheet lists their schedules.
+     */
+    public function idsSheet(): string
+    {
+        return Base::class;
+    }
 }

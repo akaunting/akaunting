@@ -4,6 +4,7 @@ namespace Tests\Feature\Sales;
 
 use App\Exports\Sales\Invoices\Invoices as Export;
 use App\Jobs\Document\CreateDocument;
+use App\Jobs\Document\DeleteDocument;
 use App\Models\Common\Contact;
 use App\Models\Common\ContactPerson;
 use App\Models\Document\Document;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\Feature\FeatureTestCase;
 
 class InvoicesTest extends FeatureTestCase
@@ -528,6 +530,73 @@ class InvoicesTest extends FeatureTestCase
         );
     }
 
+    /**
+     * The file the export of the recurring invoices downloads: the schedules first, then the invoices and their lines,
+     * all of them of the recurring invoices only, and the file is imported back.
+     */
+    public function testItShouldExportRecurringInvoices()
+    {
+        $this->loginAs();
+
+        // Not on the list, so in none of the sheets; made first, so the ids of the documents are not the ones of
+        // their schedules
+        $this->dispatch(new CreateDocument($this->getRequest()));
+
+        $recurring = $this->dispatch(new CreateDocument($this->getRequest(true)));
+
+        $this->assertNotEquals($recurring->id, $recurring->recurring->id);
+
+        $response = $this->get(route('recurring-invoices.export'))->assertOk();
+
+        $content = file_get_contents($response->baseResponse->getFile()->getPathname());
+
+        $path = tempnam(sys_get_temp_dir(), 'export');
+        file_put_contents($path, $content);
+        $book = IOFactory::load($path);
+        unlink($path);
+
+        $this->assertSame([
+            'recurring',
+            'recurring_invoices',
+            'recurring_invoice_items',
+            'recurring_invoice_item_taxes',
+            'recurring_invoice_histories',
+            'recurring_invoice_totals',
+        ], $book->getSheetNames());
+
+        // The numbers in a sheet, one for each row
+        $numbers = function ($title) use ($book) {
+            $rows = $book->getSheetByName($title)->toArray();
+            $column = array_search('invoice_number', array_shift($rows));
+
+            return array_values(array_filter(array_column($rows, $column)));
+        };
+
+        $number = $recurring->document_number;
+
+        $this->assertSame([$number], $numbers('recurring'));
+        $this->assertSame([$number], $numbers('recurring_invoices'));
+        $this->assertSame(array_fill(0, $recurring->items()->count(), $number), $numbers('recurring_invoice_items'));
+        $this->assertSame(array_fill(0, $recurring->totals()->count(), $number), $numbers('recurring_invoice_totals'));
+        $this->assertSame([$number], array_values(array_unique($numbers('recurring_invoice_histories'))));
+
+        $items = $recurring->items()->count();
+        $frequency = $recurring->recurring->frequency;
+
+        $this->dispatch(new DeleteDocument($recurring));
+
+        $this->post(route('recurring-invoices.import'), [
+            'import' => UploadedFile::fake()->createWithContent('recurring-invoices.xlsx', $content),
+        ])->assertOk();
+
+        $this->assertFlashLevel('success');
+
+        $imported = Document::where('type', $recurring->type)->where('document_number', $number)->first();
+
+        $this->assertNotNull($imported);
+        $this->assertSame($items, $imported->items()->count());
+        $this->assertSame($frequency, $imported->recurring->frequency);
+    }
     public function testItShouldImportInvoices()
     {
         Excel::fake();

@@ -9,7 +9,10 @@ class Recurring extends Export
 {
     public function collection()
     {
-        return Model::invoice()->cursor();
+        // The schedules of the exported invoices, as the ids are the ones of the invoices
+        return Model::where(fn ($query) => $query->invoice())
+            ->when(! empty($this->ids), fn ($query) => $query->whereIn('recurable_id', (array) $this->ids))
+            ->cursor();
     }
 
     public function map($model): array

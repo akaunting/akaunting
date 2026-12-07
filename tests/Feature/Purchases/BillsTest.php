@@ -4,6 +4,7 @@ namespace Tests\Feature\Purchases;
 
 use App\Exports\Purchases\Bills\Bills as Export;
 use App\Jobs\Document\CreateDocument;
+use App\Jobs\Document\DeleteDocument;
 use App\Jobs\Document\UpdateDocument;
 use App\Models\Banking\Transaction;
 use App\Models\Common\Contact;
@@ -13,6 +14,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\Feature\FeatureTestCase;
 
 class BillsTest extends FeatureTestCase
@@ -219,6 +221,73 @@ class BillsTest extends FeatureTestCase
         );
     }
 
+    /**
+     * The file the export of the recurring bills downloads: the schedules first, then the bills and their lines,
+     * all of them of the recurring bills only, and the file is imported back.
+     */
+    public function testItShouldExportRecurringBills()
+    {
+        $this->loginAs();
+
+        // Not on the list, so in none of the sheets; made first, so the ids of the documents are not the ones of
+        // their schedules
+        $this->dispatch(new CreateDocument($this->getRequest()));
+
+        $recurring = $this->dispatch(new CreateDocument($this->getRequest(true)));
+
+        $this->assertNotEquals($recurring->id, $recurring->recurring->id);
+
+        $response = $this->get(route('recurring-bills.export'))->assertOk();
+
+        $content = file_get_contents($response->baseResponse->getFile()->getPathname());
+
+        $path = tempnam(sys_get_temp_dir(), 'export');
+        file_put_contents($path, $content);
+        $book = IOFactory::load($path);
+        unlink($path);
+
+        $this->assertSame([
+            'recurring',
+            'recurring_bills',
+            'recurring_bill_items',
+            'recurring_bill_item_taxes',
+            'recurring_bill_histories',
+            'recurring_bill_totals',
+        ], $book->getSheetNames());
+
+        // The numbers in a sheet, one for each row
+        $numbers = function ($title) use ($book) {
+            $rows = $book->getSheetByName($title)->toArray();
+            $column = array_search('bill_number', array_shift($rows));
+
+            return array_values(array_filter(array_column($rows, $column)));
+        };
+
+        $number = $recurring->document_number;
+
+        $this->assertSame([$number], $numbers('recurring'));
+        $this->assertSame([$number], $numbers('recurring_bills'));
+        $this->assertSame(array_fill(0, $recurring->items()->count(), $number), $numbers('recurring_bill_items'));
+        $this->assertSame(array_fill(0, $recurring->totals()->count(), $number), $numbers('recurring_bill_totals'));
+        $this->assertSame([$number], array_values(array_unique($numbers('recurring_bill_histories'))));
+
+        $items = $recurring->items()->count();
+        $frequency = $recurring->recurring->frequency;
+
+        $this->dispatch(new DeleteDocument($recurring));
+
+        $this->post(route('recurring-bills.import'), [
+            'import' => UploadedFile::fake()->createWithContent('recurring-bills.xlsx', $content),
+        ])->assertOk();
+
+        $this->assertFlashLevel('success');
+
+        $imported = Document::where('type', $recurring->type)->where('document_number', $number)->first();
+
+        $this->assertNotNull($imported);
+        $this->assertSame($items, $imported->items()->count());
+        $this->assertSame($frequency, $imported->recurring->frequency);
+    }
     public function testItShouldExportSelectedBills()
     {
         $create_count = 5;
