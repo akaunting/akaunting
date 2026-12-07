@@ -13,6 +13,11 @@ class ImportFailed extends Notification implements ShouldQueue
     use Queueable;
 
     /**
+     * The most bytes of error messages (as JSON) stored in the database.
+     */
+    public const MAX_DATABASE_ERRORS_SIZE = 10000;
+
+    /**
      * The error messages.
      *
      * @var array
@@ -77,7 +82,35 @@ class ImportFailed extends Notification implements ShouldQueue
         return [
             'title' => trans('notifications.menu.import_failed.title'),
             'description' => trans('notifications.menu.import_failed.description'),
-            'errors' => $this->errors,
+            'errors' => $this->getErrorsForDatabase(),
         ];
+    }
+
+    /**
+     * Keep the errors the database channel stores within the size of the data column (TEXT, 65,535 bytes).
+     *
+     * A chunk with many invalid rows gives hundreds of messages, and the whole payload is rejected with
+     * "Data too long" when it does not fit. The mail still has all of them.
+     *
+     * @return array
+     */
+    protected function getErrorsForDatabase(): array
+    {
+        $errors = [];
+        $size = 0;
+
+        foreach (array_values((array) $this->errors) as $index => $error) {
+            $size += strlen(json_encode($error)) + 1;
+
+            if ($size > static::MAX_DATABASE_ERRORS_SIZE) {
+                $errors[] = trans('general.more') . ': ' . (count((array) $this->errors) - $index);
+
+                break;
+            }
+
+            $errors[] = $error;
+        }
+
+        return $errors;
     }
 }
