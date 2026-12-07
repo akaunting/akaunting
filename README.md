@@ -67,3 +67,7 @@ Please review [our security policy](https://github.com/akaunting/akaunting/secur
 ## License
 
 Akaunting is released under the [BSL license](LICENSE.txt).
+
+## Related MCP server
+
+- [Coinbase Spot Exchange Rates MCP](https://mcpstamp.com/free-servers/coinbase-spot-exchange-rates-mcp/) lets AI agents look up live fiat and crypto spot exchange rates with zero API keys.
