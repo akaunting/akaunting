@@ -50,5 +50,6 @@ return [
         'marked_viewed'     => ':type märgitud vaadatud!',
         'marked_cancelled'  => ':type märgitud tühistatuks!',
         'marked_received'   => ':type märgitud et kätte saanud!',
+        'paid_by_payments'  => 'Dokument loetakse makstuks ainult sellele makse lisamisel.',
     ],
 ];

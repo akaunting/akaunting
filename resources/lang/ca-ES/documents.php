@@ -88,6 +88,7 @@ return [
         'marked_viewed'         => 'S\'ha marcat :type com enviat!',
         'marked_cancelled'      => 'S\'ha marcat :type com cancel·lat!',
         'marked_received'       => 'S\'ha marcat :type com rebut!',
+        'paid_by_payments'      => 'Un document només es paga afegint-hi un pagament.',
     ],
 
     'recurring' => [

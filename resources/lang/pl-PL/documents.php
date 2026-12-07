@@ -89,6 +89,7 @@ return [
         'marked_viewed'         => ':type oznaczony jako wyświetlony!',
         'marked_cancelled'      => ':type oznaczony jako anulowany!',
         'marked_received'       => ':type oznaczony jako otrzymany!',
+        'paid_by_payments'      => 'Dokument jest opłacony tylko po dodaniu do niego płatności.',
     ],
 
     'recurring' => [

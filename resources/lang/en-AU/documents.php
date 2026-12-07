@@ -89,6 +89,7 @@ return [
         'marked_viewed'         => ':type marked as viewed!',
         'marked_cancelled'      => ':type marked as cancelled!',
         'marked_received'       => ':type marked as received!',
+        'paid_by_payments'      => 'A document is paid only by adding a payment to it.',
     ],
 
     'recurring' => [

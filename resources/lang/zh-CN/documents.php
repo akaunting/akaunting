@@ -89,6 +89,7 @@ return [
         'marked_viewed'         => ':type 已标记为已查看！',
         'marked_cancelled'      => ':type 已标记为已取消！',
         'marked_received'       => ':type 已标记为已收到！',
+        'paid_by_payments'      => '只有为单据添加付款后，单据才会被标记为已付款。',
     ],
 
     'recurring' => [

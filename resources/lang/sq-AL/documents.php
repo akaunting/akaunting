@@ -50,5 +50,6 @@ return [
         'marked_viewed'     => ':type është shënuar si i shikuar!',
         'marked_cancelled'  => ':type është shënuar si i anuluar!',
         'marked_received'   => ':type është shënuar si i marrë!',
+        'paid_by_payments'  => 'Një dokument paguhet vetëm duke i shtuar një pagesë.',
     ],
 ];

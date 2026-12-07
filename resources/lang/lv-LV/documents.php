@@ -78,6 +78,7 @@ return [
         'marked_viewed'         => ':type atzīmēts kā skatīts!',
         'marked_cancelled'      => ':type atzīmēts kā atcelts!',
         'marked_received'       => ':type atzīmēts kā saņemts!',
+        'paid_by_payments'      => 'Dokuments tiek apmaksāts, tikai pievienojot tam maksājumu.',
     ],
 
     'recurring' => [

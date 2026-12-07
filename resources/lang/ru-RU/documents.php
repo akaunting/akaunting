@@ -89,6 +89,7 @@ return [
         'marked_viewed'         => ':type отмечено как просмотрено!',
         'marked_cancelled'      => ':type отмечено как отменено!',
         'marked_received'       => ':type отмечено как получено!',
+        'paid_by_payments'      => 'Документ оплачивается только путём добавления к нему платежа.',
     ],
 
     'recurring' => [

@@ -88,6 +88,7 @@ return [
         'marked_viewed'         => ':type byl označen jako zobrazený!',
         'marked_cancelled'      => ':type označeno jako zrušený!',
         'marked_received'       => ':type byl označen jako přijatý!',
+        'paid_by_payments'      => 'Doklad je zaplacen pouze přidáním platby k němu.',
     ],
 
     'recurring' => [

@@ -91,6 +91,7 @@ return [
         'marked_viewed'         => ':type е маркиран като прегледан!',
         'marked_cancelled'      => ':type е маркиран като отменен!',
         'marked_received'       => ':type е маркиран като получен!',
+        'paid_by_payments'      => 'Документът се плаща само чрез добавяне на плащане към него.',
     ],
 
     'recurring' => [

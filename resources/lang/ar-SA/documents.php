@@ -89,6 +89,7 @@ return [
         'marked_viewed'         => 'تم تعيين :type كمُشاهدة!',
         'marked_cancelled'      => 'تم تعيين :type كملغاة!',
         'marked_received'       => 'تم تعيين :type كمُستلمة!',
+        'paid_by_payments'      => 'يتم دفع المستند فقط بإضافة دفعة إليه.',
     ],
 
     'recurring' => [

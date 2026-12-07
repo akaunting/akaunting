@@ -67,6 +67,18 @@ class Document extends FormRequest
             'recurring_interval'    => 'exclude_unless:recurring_frequency,custom|gt:0',
         ];
 
+        // A document is paid, wholly or partly, by the payments added to it, so a new one of the API does not take
+        // these statuses and an edit keeps only the one the document has
+        if ($this->isApi()) {
+            $current_status = $id ? Model::whereKey($id)->value('status') : null;
+
+            $paid_statuses = array_diff(['paid', 'partial'], [$current_status]);
+
+            if ($paid_statuses) {
+                $rules['status'] .= '|not_in:' . implode(',', $paid_statuses);
+            }
+        }
+
         // Is Recurring
         if ($this->request->has('recurring_frequency')) {
             // first line of the recurring rule
@@ -210,6 +222,7 @@ class Document extends FormRequest
             'items.*.price.required' => trans('validation.required', ['attribute' => Str::lower(trans('invoices.price'))]),
             'items.*.currency.required' => trans('validation.custom.invalid_currency'),
             'items.*.currency.string' => trans('validation.custom.invalid_currency'),
+            'status.not_in' => trans('documents.messages.paid_by_payments'),
         ];
 
         if ($this->items_quantity_size) {

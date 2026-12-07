@@ -50,5 +50,6 @@ return [
         'marked_viewed'     => ':type merkitty katsotuksi!',
         'marked_cancelled'  => ':type merkitty peruutetuksi!',
         'marked_received'   => ':type merkitty vastaanotetuksi!',
+        'paid_by_payments'  => 'Asiakirja maksetaan vain lisäämällä siihen maksu.',
     ],
 ];

@@ -72,6 +72,7 @@ return [
         'marked_viewed'         => ':type označen je kao pregledan!',
         'marked_cancelled'      => ':type označen je kao otkazan!',
         'marked_received'       => ':type označen je kao primljen!',
+        'paid_by_payments'      => 'Dokument se plaća samo dodavanjem uplate na njega.',
     ],
 
     'recurring' => [

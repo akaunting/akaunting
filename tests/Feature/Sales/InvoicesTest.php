@@ -253,6 +253,76 @@ class InvoicesTest extends FeatureTestCase
         $this->assertDatabaseMissing('documents', ['document_number' => $request['document_number']]);
     }
 
+    public function testItShouldNotCreatePaidInvoiceThroughApi()
+    {
+        foreach (['paid', 'partial'] as $status) {
+            $request = array_merge($this->getRequest(), ['status' => $status]);
+
+            $this->api()
+                ->postJson(route('api.documents.store', ['search' => 'type:invoice']), $request)
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['status' => trans('documents.messages.paid_by_payments')]);
+
+            $this->assertDatabaseMissing('documents', ['document_number' => $request['document_number']]);
+        }
+
+        $request = array_merge($this->getRequest(), ['status' => 'sent']);
+
+        $this->api()
+            ->postJson(route('api.documents.store', ['search' => 'type:invoice']), $request)
+            ->assertStatus(201);
+
+        $this->assertDatabaseHas('documents', ['document_number' => $request['document_number'], 'status' => 'sent']);
+    }
+
+    public function testItShouldKeepOnlyThePaidStatusAnInvoiceHasThroughApi()
+    {
+        $request = array_merge($this->getRequest(), ['status' => 'sent']);
+
+        $invoice = $this->dispatch(new CreateDocument($request));
+
+        $update = fn (string $status, array $changes = []) => $this->api()->patchJson(
+            route('api.documents.update', [$invoice->id, 'search' => 'type:invoice']),
+            array_merge($request, $changes, ['status' => $status])
+        );
+
+        // Not paid by a payment
+        $update('paid')->assertStatus(422)->assertJsonValidationErrors(['status' => trans('documents.messages.paid_by_payments')]);
+        $update('partial')->assertStatus(422)->assertJsonValidationErrors('status');
+
+        $this->assertSame('sent', $invoice->fresh()->status);
+
+        // Partly paid by its payments, it keeps its status, but is not made paid without one
+        $invoice->update(['status' => 'partial']);
+
+        $update('partial')->assertOk();
+        $update('paid')->assertStatus(422)->assertJsonValidationErrors('status');
+
+        $this->assertSame('partial', $invoice->fresh()->status);
+
+        // Paid by its payments, it keeps its status on an edit of another field, like the tax number
+        $invoice->update(['status' => 'paid']);
+
+        $update('paid', ['contact_tax_number' => '1234567890'])->assertOk();
+        $update('partial')->assertStatus(422)->assertJsonValidationErrors('status');
+
+        $invoice = $invoice->fresh();
+
+        $this->assertSame('paid', $invoice->status);
+        $this->assertSame('1234567890', $invoice->contact_tax_number);
+    }
+
+    public function testItShouldLeaveThePaidStatusOfTheFormAsItWas()
+    {
+        $request = array_merge($this->getRequest(), ['status' => 'paid']);
+
+        $this->loginAs()
+            ->post(route('invoices.store'), $request)
+            ->assertStatus(200);
+
+        $this->assertDatabaseHas('documents', ['document_number' => $request['document_number']]);
+    }
+
     public function testItShouldCreateInvoiceWithAttachment()
     {
         Storage::fake('uploads');
@@ -486,6 +556,13 @@ class InvoicesTest extends FeatureTestCase
         $factory = $recurring ? $factory->invoice()->items()->recurring() : $factory->invoice()->items();
 
         return $factory->raw();
+    }
+
+    protected function api(): self
+    {
+        return $this->withExceptionHandling()->withHeaders([
+            'Authorization' => 'Basic ' . base64_encode('test@company.com:123456'),
+        ]);
     }
 
     public function getEmailRequest($invoice)

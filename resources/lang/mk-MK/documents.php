@@ -88,6 +88,7 @@ return [
         'marked_viewed'         => ':type означен како видено!',
         'marked_cancelled'      => ':type означено како откажано!',
         'marked_received'       => ':type означено како примено!',
+        'paid_by_payments'      => 'Документот се плаќа само со додавање плаќање на него.',
     ],
 
     'recurring' => [

@@ -89,6 +89,7 @@ return [
         'marked_viewed'         => ':type ditanda sebagai dilihat!',
         'marked_cancelled'      => ':type ditanda sebagai dibatalkan!',
         'marked_received'       => ':type ditanda sebagai diterima!',
+        'paid_by_payments'      => 'Dokumen hanya dibayar dengan menambah pembayaran padanya.',
     ],
 
     'recurring' => [

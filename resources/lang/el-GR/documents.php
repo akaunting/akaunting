@@ -89,6 +89,7 @@ return [
         'marked_viewed'         => 'Το :type σημειώθηκε ως προβληθέν!',
         'marked_cancelled'      => 'Το :type σημειώθηκε ως ακυρωμένο!',
         'marked_received'       => 'Το :type σημειώθηκε ως παραληφθέν!',
+        'paid_by_payments'      => 'Ένα έγγραφο εξοφλείται μόνο με την προσθήκη πληρωμής σε αυτό.',
     ],
 
     'recurring' => [

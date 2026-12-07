@@ -89,6 +89,7 @@ return [
         'marked_viewed'         => ':type gemarkeerd als gelezen!',
         'marked_cancelled'      => ':type gemarkeerd als geannuleerd!',
         'marked_received'       => ':type gemarkeerd als ontvangen!',
+        'paid_by_payments'      => 'Een document wordt alleen betaald door er een betaling aan toe te voegen.',
     ],
 
     'recurring' => [

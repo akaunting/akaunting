@@ -89,6 +89,7 @@ return [
         'marked_viewed'         => ':type als gelesen markiert!',
         'marked_cancelled'      => ':type als storniert markiert!',
         'marked_received'       => ':type als empfangen markiert!',
+        'paid_by_payments'      => 'Ein Dokument wird nur durch Hinzufügen einer Zahlung bezahlt.',
     ],
 
     'recurring' => [

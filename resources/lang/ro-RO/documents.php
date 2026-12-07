@@ -52,5 +52,6 @@ Parţială',
         'marked_viewed'     => ':type marcată ca vizualizată!',
         'marked_cancelled'  => ':type marcată ca anulată!',
         'marked_received'   => ':type marcată ca primită!',
+        'paid_by_payments'  => 'Un document este plătit doar prin adăugarea unei plăți la acesta.',
     ],
 ];

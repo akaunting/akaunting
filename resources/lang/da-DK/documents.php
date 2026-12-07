@@ -78,6 +78,7 @@ return [
         'marked_viewed'         => ':type markeret som set!',
         'marked_cancelled'      => ':type markeret som annulleret!',
         'marked_received'       => ':type markeret som modtaget!',
+        'paid_by_payments'      => 'Et dokument betales kun ved at tilføje en betaling til det.',
     ],
 
     'recurring' => [

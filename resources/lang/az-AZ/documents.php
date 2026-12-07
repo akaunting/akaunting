@@ -50,5 +50,6 @@ return [
         'marked_viewed'     => ':type baxıldı olaraq işarələndi!',
         'marked_cancelled'  => ':type ləğv edildi olaraq işarələndi!',
         'marked_received'   => ':type qəbul edildi olaraq işarələndi!',
+        'paid_by_payments'  => 'Sənəd yalnız ona ödəniş əlavə etməklə ödənilir.',
     ],
 ];
