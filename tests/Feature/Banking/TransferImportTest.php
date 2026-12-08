@@ -7,6 +7,7 @@ use App\Exports\Banking\Transfers as TransfersExport;
 use App\Imports\Banking\Transactions as TransactionsImport;
 use App\Imports\Banking\Transfers as TransfersImport;
 use App\Jobs\Banking\CreateTransfer;
+use App\Models\Banking\Account;
 use App\Models\Banking\Transaction;
 use App\Models\Banking\Transfer;
 use App\Models\Setting\Category;
@@ -85,6 +86,27 @@ class TransferImportTest extends FeatureTestCase
         $file = $this->exportFile(new TransfersExport());
 
         $this->assertImportedOnce($transfer, $file);
+    }
+
+    public function testItShouldFindTheAccountsOfAFileByTheirNumber()
+    {
+        $account = Account::factory()->enabled()->create(['number' => 'TR-1234-5678']);
+
+        $accounts = Account::count();
+
+        $import = new TransfersImport();
+
+        $from = (new \ReflectionMethod($import, 'getFromAccountId'))->invoke($import, [
+            'from_account_number' => 'TR-1234-5678',
+        ]);
+
+        $to = (new \ReflectionMethod($import, 'getToAccountId'))->invoke($import, [
+            'to_account_number' => 'TR-1234-5678',
+        ]);
+
+        $this->assertSame($account->id, $from);
+        $this->assertSame($account->id, $to);
+        $this->assertSame($accounts, Account::count());
     }
 
     public function testItShouldImportATransfersTransactionsWithTheirCategory()

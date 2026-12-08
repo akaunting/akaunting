@@ -298,6 +298,8 @@ class Bills extends Controller
      */
     public function printBill(Document $bill)
     {
+        event(new \App\Events\Document\DocumentPrinting($bill));
+
         $bill = $this->prepareBill($bill);
 
         $view = view($bill->template_path, compact('bill'));
@@ -314,6 +316,8 @@ class Bills extends Controller
      */
     public function pdfBill(Document $bill)
     {
+        event(new \App\Events\Document\DocumentPrinting($bill));
+
         $bill = $this->prepareBill($bill);
 
         $currency_style = true;
@@ -331,22 +335,6 @@ class Bills extends Controller
 
     protected function prepareBill(Document $bill)
     {
-        $paid = 0;
-
-        foreach ($bill->transactions as $item) {
-            $amount = $item->amount;
-
-            if ($bill->currency_code != $item->currency_code) {
-                $item->default_currency_code = $bill->currency_code;
-
-                $amount = $item->getAmountConvertedFromDefault();
-            }
-
-            $paid += $amount;
-        }
-
-        $bill->paid = $paid;
-
         $bill->template_path = 'purchases.bills.print';
 
         return $bill;

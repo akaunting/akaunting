@@ -348,7 +348,7 @@ trait Import
 
     public function getAccountIdFromNumber($row)
     {
-        $account_id = Account::where('account_number', $row['account_number'])->pluck('id')->first();
+        $account_id = Account::where('number', $row['account_number'])->pluck('id')->first();
 
         if (!empty($account_id)) {
             return $account_id;

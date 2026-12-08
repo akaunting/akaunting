@@ -35,7 +35,7 @@
 
                 <div class="swiper-slide flex justify-center flex-col items-center">
                     <div style="width:450px; height:450px;">
-                        <img src="{{ asset('public/img/auth/layout.png') }}" alt="{{ trans('general.dashboard') }}" />
+                        <img src="{{ asset('public/img/auth/layout.png') }}" alt="{{ trans_choice('general.dashboards', 1) }}" />
                     </div>
 
                     <h1 class="text-3xl text-black-400 font-bold">

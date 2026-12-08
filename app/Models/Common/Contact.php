@@ -243,6 +243,32 @@ class Contact extends Model
         return $query->where('email', '=', $email);
     }
 
+    /**
+     * Retrieve the model for a bound value.
+     *
+     * @param  mixed  $value
+     * @param  string|null  $field
+     * @return \Illuminate\Database\Eloquent\Model|null
+     */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        $query = $this->resolveRouteBindingQuery($this, $value, $field);
+
+        // The permission checked for the route is the one of its type, so an id
+        // of another type, like a vendor on a customer route, must not resolve.
+        $route = request()->route();
+
+        if ($route?->hasParameter('customer')) {
+            $query->customer();
+        }
+
+        if ($route?->hasParameter('vendor')) {
+            $query->vendor();
+        }
+
+        return $query->firstOrFail();
+    }
+
     public function onCloning($src, $child = null)
     {
         $this->email = null;
