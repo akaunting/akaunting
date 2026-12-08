@@ -52,14 +52,19 @@ const DOMPurify = require('dompurify');
 
 // Messages are translations with simple formatting, like <b>:name</b> or a link to a page,
 // filled with names people type, so only that formatting is kept. The server side escapes
-// the names with escape_html() too.
+// the names with escape_html() too. The layout of a text, like the headings, rules and code
+// of the changelog, stays too; nothing of it runs.
 function sanitizeHtml(html) {
     if (html === null || html === undefined || html === '') {
         return html;
     }
 
     return DOMPurify.sanitize(String(html), {
-        ALLOWED_TAGS: ['a', 'b', 'br', 'em', 'i', 'li', 'ol', 'p', 'span', 'strong', 'u', 'ul'],
+        ALLOWED_TAGS: [
+            'a', 'b', 'blockquote', 'br', 'code', 'del', 'div', 'em', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'hr', 'i',
+            'li', 'ol', 'p', 'pre', 's', 'small', 'span', 'strong', 'sub', 'sup', 'table', 'tbody', 'td', 'th',
+            'thead', 'tr', 'u', 'ul',
+        ],
         ALLOWED_ATTR: ['class', 'href', 'rel', 'target'],
     });
 }
