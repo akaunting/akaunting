@@ -163,7 +163,7 @@ class TransfersTest extends FeatureTestCase
     public function testItShouldThrowWhenFromAccountIsMissing(): void
     {
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessageMatches('/not_found|accounts/i');
+        $this->expectExceptionMessage(trans('messages.error.not_found', ['type' => trans_choice('general.accounts', 1)]));
 
         $request = $this->getRequest();
         $request['from_account_id'] = 999999;
@@ -174,7 +174,7 @@ class TransfersTest extends FeatureTestCase
     public function testItShouldThrowWhenToAccountIsMissing(): void
     {
         $this->expectException(\Exception::class);
-        $this->expectExceptionMessageMatches('/not_found|accounts/i');
+        $this->expectExceptionMessage(trans('messages.error.not_found', ['type' => trans_choice('general.accounts', 1)]));
 
         $request = $this->getRequest();
         $request['to_account_id'] = 999999;
