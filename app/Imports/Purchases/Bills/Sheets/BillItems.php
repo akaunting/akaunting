@@ -59,6 +59,10 @@ class BillItems extends Import
 
         $row['description'] = !empty($row['item_description']) ? $row['item_description'] : '';
 
+        // The columns are not null, a cell the file leaves empty gets the value the document form gives (CreateDocumentItem)
+        $row['discount_type'] = ! empty($row['discount_type']) ? $row['discount_type'] : 'percent';
+        $row['discount_rate'] = ! empty($row['discount_rate']) ? $row['discount_rate'] : 0;
+
         $row['tax'] = (double) $row['tax'];
         $row['tax_id'] = 0;
         $row['type'] = Document::BILL_TYPE;
