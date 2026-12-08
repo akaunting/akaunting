@@ -159,6 +159,40 @@ class OutputEscapingTest extends FeatureTestCase
     }
 
     /**
+     * The form reads the value with the zero width space the page printed between the braces, and sends it back
+     * so, as the API could too: the braces are put together again before the value is saved.
+     */
+    public function testItShouldSaveTheBracesOfAValueAsTheyWereTyped()
+    {
+        $item = \App\Models\Common\Item::factory()->enabled()->create(['name' => '{{ Test }}']);
+
+        $page = $this->loginAs()
+            ->get(route('items.edit', $item->id))
+            ->assertOk()
+            ->assertSee('value="{&#8203;{ Test }}"', false)
+            ->getContent();
+
+        // The value as the browser gives it to the form
+        $this->assertSame(1, preg_match('/name="name"[^>]*value="([^"]*)"|value="([^"]*)"[^>]*name="name"/', $page, $match));
+        $value = html_entity_decode($match[1] ?: $match[2], ENT_QUOTES, 'UTF-8');
+        $this->assertSame("{\u{200B}{ Test }}", $value);
+
+        $this->patch(route('items.update', $item->id), array_merge(\App\Models\Common\Item::factory()->enabled()->raw(), [
+            'name' => $value,
+            'description' => "Kept a\u{200B}b {\u{200B}{ text }}",
+        ]))->assertOk();
+
+        $this->assertSame('{{ Test }}', $item->fresh()->name);
+        $this->assertSame("Kept a\u{200B}b {{ text }}", $item->fresh()->description);
+
+        $this->withHeaders(['Authorization' => 'Basic ' . base64_encode('test@company.com:123456')])
+            ->postJson(route('api.items.store'), array_merge(\App\Models\Common\Item::factory()->enabled()->raw(), ['name' => "{\u{200B}{ Api }}"]))
+            ->assertCreated();
+
+        $this->assertDatabaseHas('items', ['name' => '{{ Api }}']);
+    }
+
+    /**
      * The notes, line descriptions and addresses of a document are printed with their line breaks, on the page
      * and on the signed link anyone with it opens, and their braces too are kept from being read by Vue.
      */
