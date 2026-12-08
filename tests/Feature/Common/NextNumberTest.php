@@ -273,6 +273,26 @@ class NextNumberTest extends FeatureTestCase
         $this->assertSame($bill_next, (int) setting('bill.number_next'));
     }
 
+    public function testItShouldSuggestTheNextFreeNumberOnTheFormOfANewDocument()
+    {
+        $this->setSettings('invoice', ['number_prefix' => 'IN-', 'number_digit' => 3, 'number_next' => 12]);
+
+        foreach (['IN-012', 'IN-013'] as $number) {
+            $this->dispatch(new CreateDocument(Document::factory()->invoice()->items()->raw(['document_number' => $number])));
+        }
+
+        // As when the next number is set back in the settings
+        $this->setSettings('invoice', ['number_next' => 12]);
+
+        $this->get(route('invoices.create'))
+            ->assertOk()
+            ->assertSee('IN-014')
+            ->assertDontSee('IN-012')
+            ->assertDontSee('IN-013');
+
+        $this->assertSame(14, (int) setting('invoice.number_next'));
+    }
+
     public function testItShouldLetAnInvoiceAndABillHaveTheSameNumber()
     {
         $invoice = $this->createDocument('invoice');

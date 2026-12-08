@@ -867,7 +867,8 @@ abstract class Form extends Component
 
         $utility = app(DocumentNumber::class);
 
-        $document_number = $utility->getNextNumber($type, $contact);
+        // The suggestion skips the numbers in use, as the setting can be behind them and the form refuses them
+        $document_number = Document::getNextAvailableDocumentNumber($type, $contact);
 
         if (empty($document_number)) {
             $document_number = $utility->getNextNumber(Document::INVOICE_TYPE, $contact);

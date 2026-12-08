@@ -332,13 +332,13 @@ class Document extends Model
         }
 
         $this->status          = 'draft';
-        $this->document_number = $this->getFreeDocumentNumber($type, $src->contact);
+        $this->document_number = $this->getNextAvailableDocumentNumber($type, $src->contact);
     }
 
     /**
      * The next number of the type, past the ones in use, as the setting can be behind them.
      */
-    protected function getFreeDocumentNumber(string $type, $contact): string
+    public static function getNextAvailableDocumentNumber(string $type, $contact): string
     {
         $utility = app(DocumentNumber::class);
 
