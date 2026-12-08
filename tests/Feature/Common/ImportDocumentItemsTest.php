@@ -153,10 +153,11 @@ class ImportDocumentItemsTest extends FeatureTestCase
     {
         $book = IOFactory::load($file);
 
-        // Only the document and its items matter here, the other sheets of the file are not what the test is about
-        foreach (array_reverse($book->getSheetNames()) as $name) {
-            if (preg_match('/_(item_taxes|histories|totals|transactions)$/', $name)) {
-                $book->removeSheetByIndex($book->getIndex($book->getSheetByName($name)));
+        // Only the document and its items matter here, so the rows of the other sheets are emptied. The sheets stay
+        // with their headings: the chunk reader of the package fails on a sheet of the import the file does not have.
+        foreach ($book->getAllSheets() as $other) {
+            if (preg_match('/_(item_taxes|histories|totals|transactions)$/', $other->getTitle()) && ($other->getHighestRow() > 1)) {
+                $other->removeRow(2, $other->getHighestRow() - 1);
             }
         }
 
