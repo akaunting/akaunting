@@ -17,7 +17,9 @@ class Transfer extends FormRequest
 
         return [
             'from_account_id' => 'required|integer|exists:accounts,id,company_id,' . $company_id . ',deleted_at,NULL',
-            'to_account_id' => 'required|integer|exists:accounts,id,company_id,' . $company_id . ',deleted_at,NULL',
+            'to_account_id' => 'required|integer|different:from_account_id|exists:accounts,id,company_id,' . $company_id . ',deleted_at,NULL',
+            'from_account_rate' => 'nullable|gt:0',
+            'to_account_rate' => 'nullable|gt:0',
             'amount' => 'required|amount',
             'transferred_at' => 'required|date_format:Y-m-d',
             'payment_method' => 'required|string|payment_method',
