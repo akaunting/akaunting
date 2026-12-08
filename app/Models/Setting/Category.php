@@ -123,6 +123,31 @@ class Category extends Model
         return $this->hasMany('App\Models\Document\Document');
     }
 
+    public function document_items()
+    {
+        return $this->hasMany('App\Models\Document\DocumentItem');
+    }
+
+    public function bill_items()
+    {
+        return $this->getDocumentItemsOutOfTheDocumentCategory(Document::BILL_TYPE);
+    }
+
+    public function bill_recurring_items()
+    {
+        return $this->getDocumentItemsOutOfTheDocumentCategory(Document::BILL_RECURRING_TYPE);
+    }
+
+    public function invoice_items()
+    {
+        return $this->getDocumentItemsOutOfTheDocumentCategory(Document::INVOICE_TYPE);
+    }
+
+    public function invoice_recurring_items()
+    {
+        return $this->getDocumentItemsOutOfTheDocumentCategory(Document::INVOICE_RECURRING_TYPE);
+    }
+
     public function bills()
     {
         return $this->documents()->where('documents.type', Document::BILL_TYPE);
@@ -166,6 +191,24 @@ class Category extends Model
     public function transaction_recurring()
     {
         return $this->transactions()->isRecurring();
+    }
+
+    /**
+     * The lines of the type in this category whose document is in another one. A line of an invoice or bill can have
+     * a category of its own, which the reports on the accrual basis count it in. The ones in the category of their
+     * document are left out, the document is counted for them (invoices(), bills()), so it is not counted twice.
+     */
+    public function getDocumentItemsOutOfTheDocumentCategory(string $type)
+    {
+        return $this->document_items()
+            ->where('document_items.type', $type)
+            ->whereExists(function ($query) {
+                $query->selectRaw(1)
+                    ->from('documents')
+                    ->whereColumn('documents.id', 'document_items.document_id')
+                    ->whereColumn('documents.category_id', '<>', 'document_items.category_id')
+                    ->whereNull('documents.deleted_at');
+            });
     }
 
     /**

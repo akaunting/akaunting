@@ -6,6 +6,7 @@ use App\Jobs\Banking\CreateTransaction;
 use App\Jobs\Document\CreateDocument;
 use App\Jobs\Document\DeleteDocument;
 use App\Jobs\Setting\CreateCategory;
+use App\Jobs\Setting\DeleteCategory;
 use App\Models\Banking\Transaction;
 use App\Models\Document\Document;
 use App\Models\Setting\Category;
@@ -182,6 +183,112 @@ class CategoriesTest extends FeatureTestCase
         $this->assertFlashLevel('success');
 
         $this->assertSoftDeleted($category);
+    }
+
+    public function testItShouldNotDeleteCategoryUsedOnInvoiceLine()
+    {
+        $category = $this->createCategoryUsedOnDocumentLine(Document::INVOICE_TYPE);
+
+        $this->loginAs()
+            ->delete(route('categories.destroy', $category->id))
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('danger');
+
+        $this->assertNotSoftDeleted($category);
+    }
+
+    public function testItShouldNotChangeTypeOfCategoryUsedOnBillLine()
+    {
+        $category = $this->createCategoryUsedOnDocumentLine(Document::BILL_TYPE);
+
+        $request = [
+            'name' => $category->name,
+            'type' => Category::INCOME_TYPE,
+            'color' => $category->color,
+            'enabled' => 1,
+        ];
+
+        $this->loginAs()
+            ->patch(route('categories.update', $category->id), $request)
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('danger');
+
+        $this->assertEquals(Category::EXPENSE_TYPE, $category->fresh()->type);
+    }
+
+    public function testItShouldNotDisableCategoryUsedOnRecurringInvoiceLine()
+    {
+        $category = $this->createCategoryUsedOnDocumentLine(Document::INVOICE_TYPE, true);
+
+        $response = $this->loginAs()
+            ->get(route('categories.disable', $category->id))
+            ->assertStatus(200)
+            ->assertJson(['success' => false]);
+
+        $this->assertStringContainsString('recurring invoice', $response->json('message'));
+
+        $this->assertTrue($category->fresh()->enabled);
+    }
+
+    public function testItShouldCountTheDocumentOnceForALineInItsCategory()
+    {
+        // The line is in the category of the invoice, so the invoice is counted and not its line as well
+        $category = $this->createCategoryUsedByDocument(Document::INVOICE_TYPE);
+
+        $this->assertEquals([strtolower(trans_choice('general.invoices', 1))], (new DeleteCategory($category))->getRelationships());
+    }
+
+    public function testItShouldDeleteCategoryOfDeletedInvoiceLine()
+    {
+        $category = $this->createCategoryUsedOnDocumentLine(Document::INVOICE_TYPE);
+
+        $this->dispatch(new DeleteDocument($category->invoice_items()->first()->document));
+
+        $this->loginAs()
+            ->delete(route('categories.destroy', $category->id))
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+
+        $this->assertSoftDeleted($category);
+    }
+
+    /**
+     * A category on a line of a document that is in another category, as a line can have a category of its own.
+     */
+    public function createCategoryUsedOnDocumentLine(string $type, bool $recurring = false): Category
+    {
+        $category_type = ($type == Document::INVOICE_TYPE) ? 'income' : 'expense';
+
+        $document_category = $this->dispatch(new CreateCategory(Category::factory()->$category_type()->enabled()->raw()));
+        $category = $this->dispatch(new CreateCategory(Category::factory()->$category_type()->enabled()->raw()));
+
+        $factory = Document::factory()->$type()->items();
+
+        $request = ($recurring ? $factory->recurring() : $factory)->raw();
+        $request['category_id'] = $document_category->id;
+        $request['items'][0]['category_id'] = $category->id;
+
+        $this->dispatch(new CreateDocument($request));
+
+        return $category;
+    }
+
+    public function createCategoryUsedByDocument(string $type): Category
+    {
+        $category_type = ($type == Document::INVOICE_TYPE) ? 'income' : 'expense';
+
+        $category = $this->dispatch(new CreateCategory(Category::factory()->$category_type()->enabled()->raw()));
+
+        $request = Document::factory()->$type()->items()->raw();
+        $request['category_id'] = $category->id;
+        $request['items'][0]['category_id'] = $category->id;
+
+        $this->dispatch(new CreateDocument($request));
+
+        return $category;
     }
 
     public function createCategoryUsedByRecurringDocument(string $type): Category

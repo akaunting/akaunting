@@ -62,8 +62,12 @@ class UpdateCategory extends Job implements ShouldUpdate
             'items' => 'items',
             'invoices' => 'invoices',
             'invoice_recurring' => 'recurring_invoices',
+            'invoice_items' => 'invoices',
+            'invoice_recurring_items' => 'recurring_invoices',
             'bills' => 'bills',
             'bill_recurring' => 'recurring_bills',
+            'bill_items' => 'bills',
+            'bill_recurring_items' => 'recurring_bills',
             'transactions' => 'transactions',
             'transaction_recurring' => 'recurring_transactions',
         ];
