@@ -13,6 +13,7 @@ use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
@@ -35,6 +36,9 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
     public $request_class = null;
     
     public $with_trashed = false;
+
+    // Whether the rows are refused HTML the firewall refuses in the forms, see checkHtml()
+    public $check_html = true;
 
     public $columns = [];
     
@@ -134,6 +138,8 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
      */
     public function withValidator($validator)
     {
+        $this->checkHtml($validator);
+
         $condition = class_exists($this->request_class)
                     ? ! ($request = new $this->request_class) instanceof FormRequest
                     : true;
@@ -169,6 +175,57 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
 
                 throw new ValidationException($validator);
             }
+        }
+    }
+
+    /**
+     * Refuse the rows with the HTML the firewall refuses in the forms, like an event attribute or a script tag.
+     * The firewall checks the fields of the requests only, so the rows of a file would reach the records without
+     * it. Text like "Smith & Co" or "A < B" is kept, as it is in the forms.
+     *
+     * @param \Illuminate\Validation\Validator $validator
+     * @throws ValidationException
+     */
+    public function checkHtml($validator): void
+    {
+        if (! $this->check_html || ! config('firewall.middleware.xss.enabled')) {
+            return;
+        }
+
+        $patterns = config('firewall.middleware.xss.patterns', []);
+        $only = config('firewall.middleware.xss.inputs.only', []);
+        $except = config('firewall.middleware.xss.inputs.except', []);
+
+        $failed = false;
+
+        foreach ($validator->getData() as $row => $data) {
+            foreach (Arr::dot((array) $data) as $attribute => $value) {
+                if (! is_string($value) || ($value === '')) {
+                    continue;
+                }
+
+                $field = Str::afterLast($attribute, '.');
+
+                if ((! empty($only) && ! in_array($field, $only)) || in_array($field, $except)) {
+                    continue;
+                }
+
+                foreach ($patterns as $pattern) {
+                    if (! preg_match($pattern, $value)) {
+                        continue;
+                    }
+
+                    $validator->addFailure($row . '.' . $attribute, 'not_regex');
+
+                    $failed = true;
+
+                    break;
+                }
+            }
+        }
+
+        if ($failed) {
+            throw new ValidationException($validator);
         }
     }
 
