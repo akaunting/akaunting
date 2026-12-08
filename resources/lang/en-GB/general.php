@@ -207,6 +207,7 @@ return [
     'create_first_invoice'  => 'Create your first invoice',
     'is'                    => 'is',
     'isnot'                 => 'is not',
+    'range'                 => 'is between',
     'recurring_and_more'    => 'Recurring and more...',
     'due'                   => 'Due',
     'due_on'                => 'Due on',

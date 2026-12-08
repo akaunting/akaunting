@@ -144,12 +144,12 @@ class Handler extends ExceptionHandler
                 ], 404);
             }
 
-            flash(trans('errors.body.page_not_found'))->error()->important();
+            flash(trans('errors.message.404'))->error()->important();
 
             // normal 404 view page feedback
             return redirect()
                 ->back()
-                ->withErrors(['msg', trans('errors.body.page_not_found')]);
+                ->withErrors(['msg', trans('errors.message.404')]);
         }
 
         if ($exception instanceof ModelNotFoundException) {

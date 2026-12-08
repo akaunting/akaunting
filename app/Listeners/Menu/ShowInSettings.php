@@ -41,7 +41,7 @@ class ShowInSettings
 
         $title = trim(trans_choice('general.email_services', 1));
         if ($this->canAccessMenuItem($title, 'read-settings-email')) {
-            $menu->route('settings.email.edit', $title, [], 50, ['icon' => 'email', 'search_keywords' => trans('settings.email_services.search_keywords')]);
+            $menu->route('settings.email.edit', $title, [], 50, ['icon' => 'email', 'search_keywords' => trans('settings.email.search_keywords')]);
         }
 
         $title = trim(trans_choice('general.email_templates', 2));
