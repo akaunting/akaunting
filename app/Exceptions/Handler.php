@@ -221,12 +221,12 @@ class Handler extends ExceptionHandler
                 if ($request->ajax()) {
                     return response()->json([
                         'error' => $message,
-                    ], $exception->getCode());
+                    ], $this->mailerExceptionStatus($exception));
                 }
 
                 return response()->view('errors.403', [
                     'message' => $message,
-                ], $exception->getCode());
+                ], $this->mailerExceptionStatus($exception));
             }
         }
 
@@ -270,6 +270,16 @@ class Handler extends ExceptionHandler
         event(new InvalidEmailDetected($email, $exception->getMessage()));
 
         return $email;
+    }
+
+    /**
+     * The mail provider's exception often has no HTTP status (code 0), which is not a valid response code.
+     */
+    protected function mailerExceptionStatus(MailerHttpTransportException $exception): int
+    {
+        $code = $exception->getCode();
+
+        return ($code >= 400 && $code <= 599) ? $code : 403;
     }
 
     /**
