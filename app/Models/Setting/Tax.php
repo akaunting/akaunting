@@ -59,9 +59,19 @@ class Tax extends Model
         return $this->document_items()->where('document_item_taxes.type', Document::BILL_TYPE);
     }
 
+    public function bill_recurring_items()
+    {
+        return $this->document_items()->where('document_item_taxes.type', Document::BILL_RECURRING_TYPE);
+    }
+
     public function invoice_items()
     {
         return $this->document_items()->where('document_item_taxes.type', Document::INVOICE_TYPE);
+    }
+
+    public function invoice_recurring_items()
+    {
+        return $this->document_items()->where('document_item_taxes.type', Document::INVOICE_RECURRING_TYPE);
     }
 
     public function transactions()

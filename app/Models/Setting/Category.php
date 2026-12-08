@@ -128,6 +128,11 @@ class Category extends Model
         return $this->documents()->where('documents.type', Document::BILL_TYPE);
     }
 
+    public function bill_recurring()
+    {
+        return $this->documents()->where('documents.type', Document::BILL_RECURRING_TYPE);
+    }
+
     public function expense_transactions()
     {
         return $this->transactions()->whereIn('transactions.type', (array) $this->getExpenseTypes());
@@ -143,6 +148,11 @@ class Category extends Model
         return $this->documents()->where('documents.type', Document::INVOICE_TYPE);
     }
 
+    public function invoice_recurring()
+    {
+        return $this->documents()->where('documents.type', Document::INVOICE_RECURRING_TYPE);
+    }
+
     public function items()
     {
         return $this->hasMany('App\Models\Common\Item');
@@ -151,6 +161,11 @@ class Category extends Model
     public function transactions()
     {
         return $this->hasMany('App\Models\Banking\Transaction');
+    }
+
+    public function transaction_recurring()
+    {
+        return $this->transactions()->isRecurring();
     }
 
     /**

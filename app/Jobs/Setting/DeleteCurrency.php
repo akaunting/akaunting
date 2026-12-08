@@ -44,8 +44,11 @@ class DeleteCurrency extends Job implements ShouldDelete
             'customers' => 'customers',
             'vendors' => 'vendors',
             'invoices' => 'invoices',
+            'invoice_recurring' => 'recurring_invoices',
             'bills' => 'bills',
+            'bill_recurring' => 'recurring_bills',
             'transactions' => 'transactions',
+            'transaction_recurring' => 'recurring_transactions',
         ];
 
         $relationships = $this->countRelationships($this->model, $rels);

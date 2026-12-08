@@ -2,8 +2,14 @@
 
 namespace Tests\Feature\Settings;
 
+use App\Jobs\Banking\CreateTransaction;
+use App\Jobs\Banking\DeleteTransaction;
+use App\Jobs\Document\CreateDocument;
+use App\Jobs\Document\DeleteDocument;
 use App\Jobs\Setting\CreateCurrency;
+use App\Models\Banking\Transaction;
 use App\Models\Common\Contact;
+use App\Models\Document\Document;
 use App\Models\Setting\Currency;
 use Tests\Feature\FeatureTestCase;
 
@@ -171,6 +177,134 @@ class CurrenciesTest extends FeatureTestCase
         $currency = $this->dispatch(new CreateCurrency($this->getRequest()));
 
         Contact::factory()->vendor()->enabled()->create(['currency_code' => $currency->code]);
+
+        return $currency;
+    }
+
+    public function testItShouldNotDeleteCurrencyUsedByRecurringInvoice()
+    {
+        $currency = $this->createCurrencyUsedByRecurringDocument(Document::INVOICE_TYPE);
+
+        $this->loginAs()
+            ->delete(route('currencies.destroy', $currency->id))
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('danger');
+
+        $this->assertNotSoftDeleted($currency);
+    }
+
+    public function testItShouldNotDisableCurrencyUsedByRecurringBill()
+    {
+        $currency = $this->createCurrencyUsedByRecurringDocument(Document::BILL_TYPE);
+
+        $response = $this->loginAs()
+            ->get(route('currencies.disable', $currency->id))
+            ->assertStatus(200)
+            ->assertJson(['success' => false]);
+
+        $this->assertStringContainsString('recurring bill', $response->json('message'));
+
+        $this->assertTrue($currency->fresh()->enabled);
+    }
+
+    public function testItShouldNotChangeCodeOfCurrencyUsedByRecurringInvoice()
+    {
+        $currency = $this->createCurrencyUsedByRecurringDocument(Document::INVOICE_TYPE);
+
+        $request = $this->getRequest();
+        $request['name'] = $currency->name;
+
+        $this->loginAs()
+            ->patch(route('currencies.update', $currency->id), $request)
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('danger');
+
+        $this->assertEquals($currency->code, $currency->fresh()->code);
+    }
+
+    public function testItShouldDeleteCurrencyOfDeletedRecurringInvoice()
+    {
+        $currency = $this->createCurrencyUsedByRecurringDocument(Document::INVOICE_TYPE);
+
+        $this->dispatch(new DeleteDocument($currency->invoice_recurring()->first()));
+
+        $this->loginAs()
+            ->delete(route('currencies.destroy', $currency->id))
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+
+        $this->assertSoftDeleted($currency);
+    }
+
+    public function createCurrencyUsedByRecurringDocument(string $type): Currency
+    {
+        $currency = $this->dispatch(new CreateCurrency($this->getRequest()));
+
+        $request = Document::factory()->$type()->items()->recurring()->raw();
+        $request['currency_code'] = $currency->code;
+        $request['currency_rate'] = $currency->rate;
+        $request['items'][0]['currency'] = $currency->code;
+
+        $this->dispatch(new CreateDocument($request));
+
+        return $currency;
+    }
+
+    public function testItShouldNotDeleteCurrencyUsedByRecurringExpense()
+    {
+        $currency = $this->createCurrencyUsedByRecurringExpense();
+
+        $this->loginAs()
+            ->delete(route('currencies.destroy', $currency->id))
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('danger');
+
+        $this->assertNotSoftDeleted($currency);
+    }
+
+    public function testItShouldNotDisableCurrencyUsedByRecurringExpense()
+    {
+        $currency = $this->createCurrencyUsedByRecurringExpense();
+
+        $response = $this->loginAs()
+            ->get(route('currencies.disable', $currency->id))
+            ->assertStatus(200)
+            ->assertJson(['success' => false]);
+
+        $this->assertStringContainsString('recurring transaction', $response->json('message'));
+
+        $this->assertTrue($currency->fresh()->enabled);
+    }
+
+    public function testItShouldDeleteCurrencyOfDeletedRecurringExpense()
+    {
+        $currency = $this->createCurrencyUsedByRecurringExpense();
+
+        $this->dispatch(new DeleteTransaction($currency->transaction_recurring()->first()));
+
+        $this->loginAs()
+            ->delete(route('currencies.destroy', $currency->id))
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+
+        $this->assertSoftDeleted($currency);
+    }
+
+    public function createCurrencyUsedByRecurringExpense(): Currency
+    {
+        $currency = $this->dispatch(new CreateCurrency($this->getRequest()));
+
+        // The template stays in the default account, so its currency is the only link to this one.
+        $request = Transaction::factory()->expense()->recurring()->raw();
+        $request['currency_code'] = $currency->code;
+        $request['currency_rate'] = $currency->rate;
+
+        $this->dispatch(new CreateTransaction($request));
 
         return $currency;
     }

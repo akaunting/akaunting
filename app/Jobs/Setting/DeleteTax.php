@@ -42,7 +42,9 @@ class DeleteTax extends Job implements ShouldDelete
         $rels = [
             'items' => 'items',
             'invoice_items' => 'invoices',
+            'invoice_recurring_items' => 'recurring_invoices',
             'bill_items' => 'bills',
+            'bill_recurring_items' => 'recurring_bills',
             'transactions' => 'transactions',
         ];
 
