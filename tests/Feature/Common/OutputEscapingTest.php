@@ -158,6 +158,39 @@ class OutputEscapingTest extends FeatureTestCase
         $this->assertStringNotContainsString('{{ 7*7 }}', $response->getContent());
     }
 
+    /**
+     * The notes, line descriptions and addresses of a document are printed with their line breaks, on the page
+     * and on the signed link anyone with it opens, and their braces too are kept from being read by Vue.
+     */
+    public function testItShouldKeepTheVueExpressionsOfTheTextsOfADocumentAsText()
+    {
+        $request = Document::factory()->invoice()->items()->raw();
+
+        $request['notes'] = "Notes {{ 7*7 }}\nsecond line";
+        $request['contact_address'] = 'Address {{ 7*7 }}';
+        $request['items'][0]['description'] = 'Description {{ 7*7 }}';
+
+        $invoice = $this->dispatch(new CreateDocument($request));
+
+        setting()->set('company.address', 'Company {{ 7*7 }}');
+        setting()->save();
+
+        $pages = [
+            $this->loginAs()->get(route('invoices.show', $invoice->id)),
+            $this->get(signed_route('signed.invoices.show', ['company_id' => $invoice->company_id, 'invoice' => $invoice->id])),
+        ];
+
+        foreach ($pages as $response) {
+            $response->assertOk()
+                ->assertSee('Notes {&#8203;{ 7*7 }}<br />', false)
+                ->assertSee('Address {&#8203;{ 7*7 }}', false)
+                ->assertSee('Description {&#8203;{ 7*7 }}', false)
+                ->assertSee('Company {&#8203;{ 7*7 }}', false);
+
+            $this->assertStringNotContainsString('{{ 7*7 }}', $response->getContent());
+        }
+    }
+
     public function testItShouldEscapeTheNumberOfAChildInvoice()
     {
         $recurring = $this->dispatch(new CreateDocument(Document::factory()->invoice()->items()->recurring()->raw()));

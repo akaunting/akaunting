@@ -5,6 +5,7 @@ namespace Tests\Feature\Common;
 use App\Jobs\Auth\CreateUser;
 use App\Jobs\Common\CreateContact;
 use App\Jobs\Document\CreateDocument;
+use App\Models\Banking\Transaction;
 use App\Models\Common\Contact;
 use App\Models\Common\Item;
 use App\Models\Common\Widget;
@@ -131,6 +132,41 @@ class AccessControlTest extends FeatureTestCase
             ])
             ->assertOk()
             ->assertDownload();
+    }
+
+    /**
+     * A handle runs only as one of the actions of the page, with its permission, so a method the page does not list,
+     * like the destroy the delete action calls, cannot be asked for to skip the permission of the delete.
+     */
+    public function testItShouldNotRunABulkActionThePageDoesNotList()
+    {
+        $transaction = Transaction::factory()->income()->create();
+
+        $user = $this->createUserWithPermissions(['read-admin-panel', 'read-banking-transactions']);
+
+        foreach (['destroy', 'duplicate', 'enable', 'disable', 'delete'] as $handle) {
+            $this->loginAs($user)
+                ->post(route('bulk-actions.action', ['group' => 'banking', 'type' => 'transactions']), [
+                    'handle' => $handle,
+                    'selected' => [$transaction->id],
+                ])
+                ->assertOk()
+                ->assertJson(['success' => false, 'error' => true, 'message' => trans('errors.message.403')]);
+        }
+
+        $this->assertNotSoftDeleted($transaction);
+        $this->assertSame(1, Transaction::where('type', $transaction->type)->where('amount', $transaction->amount)->count());
+
+        // Not even for a user who may delete: the page offers the delete
+        $this->loginAs()
+            ->post(route('bulk-actions.action', ['group' => 'banking', 'type' => 'transactions']), [
+                'handle' => 'destroy',
+                'selected' => [$transaction->id],
+            ])
+            ->assertOk()
+            ->assertJson(['success' => false, 'error' => true]);
+
+        $this->assertNotSoftDeleted($transaction);
     }
 
     public function testItShouldNotResolveADocumentOfAnotherTypeOnTheRoute()

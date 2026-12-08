@@ -1,1 +1,1 @@
-{!! nl2br(e($value)) !!}
+{!! nl2br(escape_html($value)) !!}
