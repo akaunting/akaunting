@@ -35,6 +35,11 @@ class UninstallModule extends Command
             return;
         }
 
+        if (!company($this->company_id)) {
+            $this->info("Company [{$this->company_id}] not found.");
+            return;
+        }
+
         $this->changeRuntime();
 
         // Delete db
