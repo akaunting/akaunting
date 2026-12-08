@@ -19,7 +19,7 @@
             data-field="delete"
             data-action="{{ $action }}"
             data-title="{!! $title !!}"
-            data-message="{!! $message !!}"
+            data-message="{{ $message }}"
             data-cancel="{!! $cancelText !!}"
             data-delete="{!! $deleteText !!}"
         />

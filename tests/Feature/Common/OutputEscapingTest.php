@@ -191,6 +191,37 @@ class OutputEscapingTest extends FeatureTestCase
         }
     }
 
+    /**
+     * The confirmation of a delete is read from an attribute, which gives back its text without one level of
+     * escaping, and shown as HTML, so the attribute holds the message escaped once more: the name stays text and
+     * the bold of the message stays bold.
+     */
+    public function testItShouldKeepTheNameInTheConfirmationOfADeleteAsText()
+    {
+        \App\Models\Common\Item::factory()->enabled()->create(['name' => $this->payload]);
+        \App\Models\Common\Item::factory()->enabled()->create(['name' => 'Smith & Co']);
+
+        $html = $this->loginAs()
+            ->get(route('items.index'))
+            ->assertOk()
+            ->getContent();
+
+        preg_match_all('/data-message="([^"]*)"/', $html, $matches);
+
+        // What the page reads from the attribute
+        $messages = array_map(fn ($message) => html_entity_decode($message, ENT_QUOTES | ENT_HTML5, 'UTF-8'), $matches[1]);
+
+        $this->assertContains(
+            trans('general.delete_confirm', ['name' => '<strong>' . escape_html($this->payload) . '</strong>', 'type' => strtolower(trans_choice('general.items', 1))]),
+            $messages
+        );
+
+        $this->assertContains(
+            trans('general.delete_confirm', ['name' => '<strong>Smith &amp; Co</strong>', 'type' => strtolower(trans_choice('general.items', 1))]),
+            $messages
+        );
+    }
+
     public function testItShouldEscapeTheNumberOfAChildInvoice()
     {
         $recurring = $this->dispatch(new CreateDocument(Document::factory()->invoice()->items()->recurring()->raw()));
