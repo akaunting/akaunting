@@ -5,7 +5,6 @@ namespace App\Abstracts;
 use Akaunting\Sortable\Traits\Sortable;
 use App\Events\Common\SearchStringApplied;
 use App\Events\Common\SearchStringApplying;
-use App\Interfaces\Export\WithParentSheet;
 use App\Traits\DateTime;
 use App\Traits\Owners;
 use App\Traits\SearchString;
@@ -154,7 +153,10 @@ abstract class Model extends Eloquent implements Ownable
     }
 
     /**
-     * Scope to export the rows of the current page filtered and sorted.
+     * Scope to export the rows of the given ids, or else the rows of the current page filtered, sorted.
+     *
+     * The ids are the selected records, or the records of a parent sheet for a child sheet, so they are exported
+     * whole: neither the page nor the search of the list, which is written for the parent model, applies to them.
      *
      * @param \Illuminate\Database\Eloquent\Builder $query
      * @param $ids
@@ -167,21 +169,17 @@ abstract class Model extends Eloquent implements Ownable
     {
         $request = request();
 
-        if (!empty($ids)) {
+        if (! empty($ids)) {
             $query->whereIn($this->qualifyColumn($id_field), (array) $ids);
+        } else {
+            $page = (int) $request->get('page');
+            $limit = (int) $request->get('limit', setting('default.list_limit', '25'));
+            $offset = $page ? ($page - 1) * $limit : 0;
+
+            $query->usingSearchString($request->get('search'))->offset($offset)->limit($limit);
         }
 
-        $search = $request->get('search');
-
-        $query->usingSearchString($search)->sortable($sort);
-
-        $page = (int) $request->get('page');
-        $limit = (int) $request->get('limit', setting('default.list_limit', '25'));
-        $offset = $page ? ($page - 1) * $limit : 0;
-
-        if (! $this instanceof WithParentSheet && (empty($ids) || count((array) $ids) > $limit)) {
-            $query->offset($offset)->limit($limit);
-        }
+        $query->sortable($sort);
 
         return $query->cursor();
     }

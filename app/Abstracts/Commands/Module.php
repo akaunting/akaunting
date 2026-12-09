@@ -45,7 +45,7 @@ abstract class Module extends Command
             return;
         }
 
-        company($this->old_company_id)->makeCurrent();
+        company($this->old_company_id)?->makeCurrent();
     }
 
     protected function getModel()

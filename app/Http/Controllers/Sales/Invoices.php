@@ -379,8 +379,7 @@ class Invoices extends Controller
      */
     public function pdfInvoice(Document $invoice)
     {
-        event(new \App\Events\Document\DocumentPrinting($invoice));
-
+        // DownloadDocument fires DocumentPrinting itself.
         return $this->dispatch(new DownloadDocument($invoice, null, null, false, 'download'));
     }
 }

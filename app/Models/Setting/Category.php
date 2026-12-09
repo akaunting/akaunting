@@ -6,7 +6,6 @@ use App\Abstracts\Model;
 use App\Builders\Category as Builder;
 use App\Models\Banking\Transaction;
 use App\Models\Document\Document;
-use App\Interfaces\Export\WithParentSheet;
 use App\Relations\HasMany\Category as HasMany;
 use App\Scopes\Category as Scope;
 use App\Traits\Categories;
@@ -339,7 +338,8 @@ class Category extends Model
     }
 
     /**
-     * Scope to export the rows of the current page filtered and sorted.
+     * Scope to export the rows of the given ids, or else the rows of the current page filtered, sorted, with the
+     * sub categories.
      *
      * @param \Illuminate\Database\Eloquent\Builder $query
      * @param $ids
@@ -350,27 +350,9 @@ class Category extends Model
      */
     public function scopeCollectForExport($query, $ids = [], $sort = 'name', $id_field = 'id')
     {
-        $request = request();
-
-        if (!empty($ids)) {
-            $query->whereIn($this->qualifyColumn($id_field), (array) $ids);
-        }
-
-        $search = $request->get('search');
-
         $query->withSubCategory();
 
-        $query->usingSearchString($search)->sortable($sort);
-
-        $page = (int) $request->get('page');
-        $limit = (int) $request->get('limit', setting('default.list_limit', '25'));
-        $offset = $page ? ($page - 1) * $limit : 0;
-
-        if (! $this instanceof WithParentSheet && count((array) $ids) < $limit) {
-            $query->offset($offset)->limit($limit);
-        }
-
-        return $query->cursor();
+        return parent::scopeCollectForExport($query, $ids, $sort, $id_field);
     }
 
     /**

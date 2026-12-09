@@ -144,12 +144,12 @@ class Handler extends ExceptionHandler
                 ], 404);
             }
 
-            flash(trans('errors.body.page_not_found'))->error()->important();
+            flash(trans('errors.message.404'))->error()->important();
 
             // normal 404 view page feedback
             return redirect()
                 ->back()
-                ->withErrors(['msg', trans('errors.body.page_not_found')]);
+                ->withErrors(['msg', trans('errors.message.404')]);
         }
 
         if ($exception instanceof ModelNotFoundException) {
@@ -221,12 +221,12 @@ class Handler extends ExceptionHandler
                 if ($request->ajax()) {
                     return response()->json([
                         'error' => $message,
-                    ], $exception->getCode());
+                    ], $this->mailerExceptionStatus($exception));
                 }
 
                 return response()->view('errors.403', [
                     'message' => $message,
-                ], $exception->getCode());
+                ], $this->mailerExceptionStatus($exception));
             }
         }
 
@@ -270,6 +270,16 @@ class Handler extends ExceptionHandler
         event(new InvalidEmailDetected($email, $exception->getMessage()));
 
         return $email;
+    }
+
+    /**
+     * The mail provider's exception often has no HTTP status (code 0), which is not a valid response code.
+     */
+    protected function mailerExceptionStatus(MailerHttpTransportException $exception): int
+    {
+        $code = $exception->getCode();
+
+        return ($code >= 400 && $code <= 599) ? $code : 403;
     }
 
     /**

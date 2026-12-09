@@ -70,11 +70,17 @@ trait DateTime
 
         $start_of_year = Date::now()->startOfYear();
 
-        $setting = explode('-', setting('localisation.financial_start'));
+        $setting = explode('-', (string) setting('localisation.financial_start'));
 
         $day = ! empty($setting[0]) ? $setting[0] : $start_of_year->day;
         $month = ! empty($setting[1]) ? $setting[1] : $start_of_year->month;
         $year = $year ?? $start_of_year->year;
+
+        // A saved value that is not a day and a month, like 2026-01-01, starts the year on its first day
+        if (count($setting) !== 2 || ! ctype_digit((string) $day) || ! ctype_digit((string) $month) || ! checkdate((int) $month, (int) $day, 2024)) {
+            $day = $start_of_year->day;
+            $month = $start_of_year->month;
+        }
 
         $financial_start = Date::create($year, $month, $day);
         if ((setting('localisation.financial_denote') == 'ends') && ($financial_start->dayOfYear != 1) ||
