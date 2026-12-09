@@ -44,6 +44,11 @@ class Company extends FormRequest
             'country' => 'required|string|in:' . $countries,
         ];
 
+        // A day and a month, like 01-04: the dates of the financial year are built from it
+        if ($this->request->has('financial_start')) {
+            $rules['financial_start'] = 'nullable|string|date_format:d-m';
+        }
+
         if (! setting('apps.api_key', false) && ! empty($this->request->get('api_key'))) {
             $rules['api_key'] = 'string|check';
         }
