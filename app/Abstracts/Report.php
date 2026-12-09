@@ -1769,8 +1769,8 @@ abstract class Report
         $parameters = array_filter(
             request()->all(),
             static function ($value, $key) {
-                // Skip Laravel internal params
-                if (in_array($key, ['_token', '_method'])) {
+                // Skip Laravel internal params, and the company IdentifyCompany puts into the input
+                if (in_array($key, ['_token', '_method', 'company_id'])) {
                     return false;
                 }
 

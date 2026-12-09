@@ -49,14 +49,20 @@ class AddSearchString extends Listener
             }
 
             foreach ($request as $key => $value) {
+                // company_id is put into the input by IdentifyCompany, it is no filter of the report
                 if ($key == 'search'
                     || $key == 'start_date'
                     || $key == 'end_date'
+                    || $key == 'company_id'
                 ) {
                     continue;
                 }
 
-                $filters[] = $key . ':' . $value;
+                $filter = $key . ':' . $value;
+
+                if (! in_array($filter, $filters)) {
+                    $filters[] = $filter;
+                }
             }
 
             request()->merge([
