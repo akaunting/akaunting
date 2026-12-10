@@ -193,6 +193,22 @@ class TransactionsTest extends FeatureTestCase
         NotificationFacade::assertSentTo($transaction->contact, Notification::class);
     }
 
+    public function testItShouldOpenTheSignedLinkOfTheTransactionEmail()
+    {
+        $transaction = $this->dispatch(new CreateTransaction($this->getRequest()));
+
+        $notification = new Notification($transaction, config('type.transaction.' . $transaction->type . '.email_template'));
+
+        // {payment_guest_link}, {payment_admin_link} and {payment_portal_link}
+        [, , $guest, $admin, $portal] = $notification->getTagsReplacement();
+
+        $this->assertStringNotContainsString('transaction=', $guest);
+        $this->assertStringEndsWith('/' . $transaction->company_id . '/banking/transactions/' . $transaction->id, $admin);
+        $this->assertStringEndsWith('/' . $transaction->company_id . '/portal/payments/' . $transaction->id, $portal);
+
+        $this->get($guest)->assertOk()->assertSee($transaction->contact->name);
+    }
+
     public function testItShouldHitRateLimitForSendTransactionEmail()
     {
         NotificationFacade::fake();

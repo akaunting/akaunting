@@ -135,18 +135,24 @@ class Transaction extends Notification
 
     public function getTagsReplacement(): array
     {
-        $route_params = [
+        // Each route gets only its own parameters: one it does not have goes to the query string, and a signed link
+        // with a query the signature does not cover is refused (ValidateSignature)
+        $payment_params = [
+            'company_id'    => $this->transaction->company_id,
+            'payment'       => $this->transaction->id,
+        ];
+
+        $transaction_params = [
             'company_id'    => $this->transaction->company_id,
             'transaction'   => $this->transaction->id,
-            'payment'       => $this->transaction->id,
         ];
 
         return [
             money($this->transaction->amount, $this->transaction->currency_code),
             company_date($this->transaction->paid_at),
-            signed_route('signed.payments.show', $route_params),
-            route('transactions.show', $route_params),
-            route('portal.payments.show', $route_params),
+            signed_route('signed.payments.show', $payment_params),
+            route('transactions.show', $transaction_params),
+            route('portal.payments.show', $payment_params),
             $this->transaction->contact->name,
             $this->transaction->company->name,
             $this->transaction->company->email,
