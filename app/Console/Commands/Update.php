@@ -162,7 +162,7 @@ class Update extends Command
         $this->info('Copying update files...');
 
         try {
-            $this->dispatch(new CopyFiles($this->alias, $path));
+            $this->dispatch(new CopyFiles($this->alias, $path, $this->old));
 
             event(new UpdateCopied($this->alias, $this->new, $this->old));
         } catch (\Exception $e) {

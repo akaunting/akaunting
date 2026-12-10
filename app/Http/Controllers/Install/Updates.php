@@ -112,12 +112,12 @@ class Updates extends Controller
             $name = $module->getName();
 
             $installed = $module->get('version');
+        }
 
-            if (version_compare($installed, $version, '>=')) {
-                flash(trans('modules.warning.latest_version', ['module' => $name]))->warning()->important();
+        if (version_compare($installed, $version, '>=')) {
+            flash(trans('modules.warning.latest_version', ['module' => $name]))->warning()->important();
 
-                return $this->check();
-            }
+            return $this->check();
         }
 
         return view('install.updates.edit', compact('alias', 'name', 'installed', 'version'));
@@ -261,7 +261,7 @@ class Updates extends Controller
         set_time_limit(900); // 15 minutes
 
         try {
-            $path = $this->dispatch(new CopyFiles($request['alias'], $request['path']));
+            $path = $this->dispatch(new CopyFiles($request['alias'], $request['path'], $request['installed']));
 
             session()->forget($request['alias'] . '_install_path');
 

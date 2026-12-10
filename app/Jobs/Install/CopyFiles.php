@@ -3,6 +3,7 @@
 namespace App\Jobs\Install;
 
 use App\Abstracts\Job;
+use App\Utilities\Versions;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
 
@@ -12,16 +13,20 @@ class CopyFiles extends Job
 
     protected $path;
 
+    protected $installed;
+
     /**
      * Create a new job instance.
      *
      * @param  $alias
      * @param  $path
+     * @param  $installed  The version installed, to refuse a package of an older one
      */
-    public function __construct($alias, $path)
+    public function __construct($alias, $path, $installed = null)
     {
         $this->alias = $alias;
         $this->path = $path;
+        $this->installed = $installed;
     }
 
     /**
@@ -43,6 +48,12 @@ class CopyFiles extends Job
 
         if (! $this->isPathWithinTempBase($real_source, $temp_base)) {
             throw new \Exception(trans('modules.errors.file_copy', ['module' => $this->alias]));
+        }
+
+        // The download server can send another version than the one asked for, so an older package is refused before
+        // it is copied over the newer files, the database of which is already updated
+        if ($this->isOlderThanInstalled($source)) {
+            throw new \Exception(trans('modules.warning.latest_version', ['module' => $this->alias]));
         }
 
         $destination = $this->getDestination($source);
@@ -71,6 +82,15 @@ class CopyFiles extends Job
         }
 
         return str_starts_with(rtrim($normalized_source, DIRECTORY_SEPARATOR), rtrim($normalized_base, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR);
+    }
+
+    protected function isOlderThanInstalled($source): bool
+    {
+        if (empty($this->installed) || empty($version = Versions::getPackageVersion($this->alias, $source))) {
+            return false;
+        }
+
+        return version_compare($version, $this->installed, '<');
     }
 
     protected function getDestination($source)

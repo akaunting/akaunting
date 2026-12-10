@@ -299,4 +299,34 @@ class Versions
 
         return true;
     }
+
+    /**
+     * The version of the files of a package, from config/version.php for the core and module.json for an app. The
+     * file of the core is read, not included: the package may not be copied yet.
+     */
+    public static function getPackageVersion($alias, $source): ?string
+    {
+        if ($alias != 'core') {
+            $module = is_file($source . '/module.json') ? json_decode(file_get_contents($source . '/module.json'), true) : null;
+
+            return ! empty($module['version']) ? (string) $module['version'] : null;
+        }
+
+        if (! is_file($file = $source . '/config/version.php')) {
+            return null;
+        }
+
+        $content = file_get_contents($file);
+        $parts = [];
+
+        foreach (['major', 'minor', 'patch'] as $part) {
+            if (! preg_match("/'" . $part . "'\s*=>\s*'(\d+)'/", $content, $matches)) {
+                return null;
+            }
+
+            $parts[] = $matches[1];
+        }
+
+        return implode('.', $parts);
+    }
 }

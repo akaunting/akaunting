@@ -44,6 +44,8 @@ class FinishUpdate extends Job
     {
         $this->authorize();
 
+        $this->new = $this->getNewVersion();
+
         $companies = $this->getCompanies();
 
         foreach ($companies as $company) {
@@ -67,6 +69,25 @@ class FinishUpdate extends Job
         if (($this->alias != 'core') && ! $this->moduleExists($this->alias)) {
             throw new \Exception("Module [{$this->alias}] not found.");
         }
+    }
+
+    /**
+     * The download server can send a newer version than the one asked for. Its files are copied already, so the update
+     * is finished for that version, and the listeners up to it run too.
+     */
+    public function getNewVersion(): string
+    {
+        $path = ($this->alias == 'core') ? base_path() : module($this->alias)->getPath();
+
+        $version = Versions::getPackageVersion($this->alias, $path);
+
+        if (empty($version) || version_compare($version, $this->new, '<=')) {
+            return $this->new;
+        }
+
+        logger($this->alias . ' update finished for the copied version > ' . $version . ' -vs- request version > ' . $this->new);
+
+        return $version;
     }
 
     public function getCompanies()
