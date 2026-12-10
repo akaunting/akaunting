@@ -312,6 +312,22 @@ class ReportsTest extends FeatureTestCase
         $this->assertSame(3, $loads[$mine->id]);
     }
 
+    public function testItShouldNotTurnTheCompanyOfTheRequestIntoASearchTerm()
+    {
+        // IdentifyCompany puts company_id into the input of every request, which is no filter of a report
+        foreach ([IncomeSummary::class, ExpenseSummary::class, IncomeExpenseSummary::class, ProfitLoss::class] as $class) {
+            $report = Report::where('class', $class)->firstOrFail();
+
+            $page = $this->loginAs()->get(route('reports.show', [$report->id, 'basis' => 'cash']))->assertOk();
+
+            $this->assertSame('basis:cash', request('search'), $class);
+            $page->assertDontSee('company_id:', false);
+
+            $this->assertSame(1, preg_match('#href="([^"]*/reports/' . $report->id . '/print\?[^"]*)"#', $page->getContent(), $print), $class);
+            $this->assertStringNotContainsString('company_id', html_entity_decode($print[1]), $class);
+        }
+    }
+
     public function testItShouldKeepEveryOtherRowWhenAChipExcludesOne()
     {
         $this->loginAs();

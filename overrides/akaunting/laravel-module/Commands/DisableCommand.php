@@ -36,8 +36,14 @@ class DisableCommand extends Command
             return;
         }
 
-        if (!$this->model->enabled) {
+        if (! $this->model->enabled) {
             $this->comment("Module [{$this->alias}] is already disabled.");
+
+            return;
+        }
+
+        if (! company($this->company_id)) {
+            $this->info("Company [{$this->company_id}] not found.");
 
             return;
         }

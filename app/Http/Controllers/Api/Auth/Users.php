@@ -41,8 +41,9 @@ class Users extends ApiController
             $user = $model_class::with('companies', 'owner', 'permissions', 'roles')->manageable()->where('email', $id)->first();
         }
 
+        // A user that does not exist or that this user can not manage is not found, as on update, enable and delete
         if (! $user instanceof $model_class) {
-            return $this->errorInternal('No query results for model [' . $model_class . '] ' . $id);
+            $this->errorNotFound('No query results for model [' . $model_class . '] ' . $id);
         }
 
         return new Resource($user);
