@@ -67,7 +67,10 @@ class UsersCompanyIsolationTest extends FeatureTestCase
     {
         $other = $this->createUserOfAnotherCompany();
 
-        // index and show eager load the owner relation, which only Cloud defines, so they are not covered here
+        // Not found rather than an internal error, by id and by email
+        $this->api()->getJson(route('api.users.show', $other->id))->assertNotFound()->assertJsonMissing(['email' => $other->email]);
+        $this->api()->getJson(route('api.users.show', $other->email))->assertNotFound();
+        $this->api()->getJson(route('api.users.show', 999999))->assertNotFound();
         $this->api()->getJson(route('api.users.disable', $other->id))->assertNotFound();
         $this->api()->getJson(route('api.users.enable', $other->id))->assertNotFound();
         $this->api()->deleteJson(route('api.users.destroy', $other->id))->assertNotFound();
