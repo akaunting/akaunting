@@ -130,27 +130,33 @@ class CashFlow extends Widget
             $start_date = $this->start_date->format($date_format);
             $end_date = $this->end_date->format($date_format);
             $next_date = $start_date;
-        } else {
-            $n = 3;
-            $start_date = $this->start_date->quarter;
-            $end_date = $this->end_date->quarter;
-            $next_date = $start_date;
-        }
 
-        $s = clone $this->start_date;
+            $s = clone $this->start_date;
 
-        //$totals[$start_date] = 0;
-        while ($next_date <= $end_date) {
-            $totals[$next_date] = 0;
+            //$totals[$start_date] = 0;
+            while ($next_date <= $end_date) {
+                $totals[$next_date] = 0;
 
-            if ($this->period == 'month') {
                 $next_date = $s->addMonths($n)->format($date_format);
-            } else {
-                if (isset($totals[4])) {
-                    break;
-                }
+            }
+        } else {
+            // The quarters of the financial year, as the reports name them, which the calendar quarters are not
+            // when the financial year does not start in January
+            $s = $this->start_date->copy();
+            $year = $this->getFinancialYearName($this->start_date);
 
-                $next_date = $s->addMonths($n)->quarter;
+            for ($j = 0; $j <= $this->end_date->diffInQuarters($this->start_date); $j++) {
+                $next_date = $this->getPeriodicDate($s, 'quarterly', $year);
+                $totals[$next_date] = 0;
+
+                $s->addQuarter();
+            }
+
+            // A range that does not start on a quarter of the financial year ends in one more quarter
+            $end_quarter = $this->getPeriodicDate($this->end_date, 'quarterly', $year);
+
+            if (! empty($end_quarter) && ! isset($totals[$end_quarter])) {
+                $totals[$end_quarter] = 0;
             }
         }
 
@@ -173,13 +179,15 @@ class CashFlow extends Widget
     {
         $type = 'income';
 
+        $year = $this->getFinancialYearName($this->start_date);
+
         foreach ($items as $item) {
             $type = $item->type;
 
             if ($this->period == 'month') {
                 $i = Date::parse($item->paid_at)->format($date_format);
             } else {
-                $i = Date::parse($item->paid_at)->quarter;
+                $i = $this->getPeriodicDate(Date::parse($item->paid_at), 'quarterly', $year);
             }
 
             if (!isset($totals[$i])) {
