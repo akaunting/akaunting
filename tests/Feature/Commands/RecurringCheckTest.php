@@ -4,6 +4,7 @@ namespace Tests\Feature\Commands;
 
 use App\Jobs\Banking\CreateTransaction;
 use App\Jobs\Document\CreateDocument;
+use App\Jobs\Document\DuplicateDocument;
 use App\Listeners\Update\V33\Version332;
 use App\Models\Banking\Transaction;
 use App\Models\Document\Document;
@@ -137,6 +138,119 @@ class RecurringCheckTest extends FeatureTestCase
         $this->assertEquals(Document::INVOICE_RECURRING_TYPE, $template->item_taxes()->first()->type);
     }
 
+    public function testItShouldNotCreateAgainAnInvoiceWhoseIssueDateWasChanged(): void
+    {
+        Notification::fake();
+
+        $template = $this->dispatch(new CreateDocument($this->getMonthlyInvoiceRequest()));
+
+        Date::setTestNow(Date::today());
+
+        $this->artisan('recurring:check');
+
+        $this->company->makeCurrent();
+
+        $this->assertEquals(3, Document::invoice()->where('parent_id', $template->id)->count());
+
+        // The invoice of last month is moved two days later
+        $moved = Document::invoice()->where('parent_id', $template->id)->orderBy('issued_at')->get()->get(1);
+        $moved->issued_at = Date::parse($moved->issued_at)->addDays(2)->toDateTimeString();
+        $moved->save();
+
+        $this->artisan('recurring:check');
+
+        $this->company->makeCurrent();
+
+        $this->assertEquals(3, Document::invoice()->where('parent_id', $template->id)->count());
+
+        Notification::assertSentToTimes($this->user, InvoiceNotification::class, 3);
+    }
+
+    public function testItShouldCreateAgainAnInvoiceThatIsMissingFromTheSchedule(): void
+    {
+        Notification::fake();
+
+        $template = $this->dispatch(new CreateDocument($this->getMonthlyInvoiceRequest()));
+
+        Date::setTestNow(Date::today());
+
+        $this->artisan('recurring:check');
+
+        $this->company->makeCurrent();
+
+        // An invoice is moved, while the one of this month failed to be created
+        $invoices = Document::invoice()->where('parent_id', $template->id)->orderBy('issued_at')->get();
+
+        $moved = $invoices->get(1);
+        $moved->issued_at = Date::parse($moved->issued_at)->addDays(2)->toDateTimeString();
+        $moved->save();
+
+        $missing_date = Date::parse($invoices->last()->issued_at)->toDateString();
+        $invoices->last()->forceDelete();
+
+        $this->artisan('recurring:check');
+
+        $this->company->makeCurrent();
+
+        $created = Document::invoice()->where('parent_id', $template->id)->get();
+
+        $this->assertCount(3, $created);
+        $this->assertTrue($created->contains(fn ($invoice) => Date::parse($invoice->issued_at)->toDateString() == $missing_date));
+    }
+
+    public function testItShouldCreateTheInvoicesOfAScheduleThatWasChanged(): void
+    {
+        Notification::fake();
+
+        $template = $this->dispatch(new CreateDocument($this->getInvoiceRequest('count')));
+
+        Date::setTestNow(Date::today());
+
+        $this->artisan('recurring:check');
+
+        $this->company->makeCurrent();
+
+        // The schedule starts again in a week, which leaves the invoices created so far off it
+        $template->recurring->update(['started_at' => Date::today()->addDays(8)->toDateTimeString()]);
+
+        Date::setTestNow(Date::today()->addDays(10));
+
+        $this->artisan('recurring:check');
+
+        $this->company->makeCurrent();
+
+        $this->assertEquals($this->recurring_count + 3, Document::invoice()->where('parent_id', $template->id)->count());
+    }
+
+    public function testItShouldCreateTheNextInvoiceWhenOneWasDuplicatedWithAnotherDate(): void
+    {
+        Notification::fake();
+
+        $template = $this->dispatch(new CreateDocument($this->getInvoiceRequest('count')));
+
+        Date::setTestNow(Date::today());
+
+        $this->artisan('recurring:check');
+
+        $this->company->makeCurrent();
+
+        $invoice = Document::invoice()->where('parent_id', $template->id)->first();
+
+        $duplicate = $this->dispatch(new DuplicateDocument($invoice));
+        $duplicate->issued_at = Date::today()->subDays(30)->toDateTimeString();
+        $duplicate->save();
+
+        $this->assertEquals($template->id, $duplicate->parent_id);
+
+        Date::setTestNow(Date::today()->addDay());
+
+        $this->artisan('recurring:check');
+
+        $this->company->makeCurrent();
+
+        $this->assertTrue(Document::invoice()->where('parent_id', $template->id)->whereDate('issued_at', Date::today())->exists());
+    }
+
     public function testItShouldCreateCorrectNumberOfRecurringExpensesByCount(): void
     {
         $this->dispatch(new CreateTransaction($this->getExpenseRequest('count')));
@@ -186,6 +300,14 @@ class RecurringCheckTest extends FeatureTestCase
         $request = Document::factory()->invoice()->items()->sent()->recurring()->raw();
 
         return array_merge($request, $this->getRecurringData($limit_by));
+    }
+
+    public function getMonthlyInvoiceRequest(): array
+    {
+        return array_merge($this->getInvoiceRequest('count'), [
+            'recurring_frequency' => 'monthly',
+            'recurring_started_at' => Date::today()->startOfMonth()->subMonths(2),
+        ]);
     }
 
     public function getExpenseRequest(string $limit_by): array
