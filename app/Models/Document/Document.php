@@ -3,6 +3,7 @@
 namespace App\Models\Document;
 
 use App\Abstracts\Model;
+use App\Events\Document\PaidAmountCalculated;
 use App\Interfaces\Utility\DocumentNumber;
 use App\Models\Common\Media as MediaModel;
 use App\Models\Setting\Tax;
@@ -546,6 +547,47 @@ class Document extends Model
         $precision = currency($this->currency_code)->getPrecision();
 
         return round($this->amount - $this->paid, $precision);
+    }
+
+    /**
+     * Get what settles the document: its payments and what apps settle it with outside banking, such as credits
+     * applied through Credit Debit Notes or retainers applied through Retainers, which they add through
+     * PaidAmountCalculated. The paid and amount_due accessors keep reading the payments only, as apps take what
+     * they applied off those themselves.
+     *
+     * @return float
+     */
+    public function getSettledAmount(): float
+    {
+        // A caller, such as the payment pop-up, may have set its own paid amount on the document
+        $has_paid_amount = array_key_exists('paid_amount', $this->attributes);
+        $paid_amount = $this->attributes['paid_amount'] ?? null;
+
+        $this->paid_amount = $this->paid;
+
+        event(new PaidAmountCalculated($this));
+
+        $settled = (float) $this->paid_amount;
+
+        if ($has_paid_amount) {
+            $this->paid_amount = $paid_amount;
+        } else {
+            unset($this->paid_amount);
+        }
+
+        return round($settled, currency($this->currency_code)->getPrecision());
+    }
+
+    /**
+     * Get what is left to pay after the payments and what apps settle the document with.
+     *
+     * @return float
+     */
+    public function getBalanceDueAttribute()
+    {
+        $precision = currency($this->currency_code)->getPrecision();
+
+        return round($this->amount - $this->getSettledAmount(), $precision);
     }
 
     /**

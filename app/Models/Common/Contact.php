@@ -303,7 +303,7 @@ class Contact extends Model
         $collection = $this->isCustomer() ? 'invoices' : 'bills';
 
         $this->$collection->filter->isOutstanding()->each(function ($item) use (&$amount) {
-            $amount += $this->convertToDefault($item->amount_due, $item->currency_code, $item->currency_rate);
+            $amount += $this->convertToDefault($item->balance_due, $item->currency_code, $item->currency_rate);
         });
 
         return $amount;
@@ -317,7 +317,7 @@ class Contact extends Model
         $collection = $this->isCustomer() ? 'invoices' : 'bills';
 
         $this->$collection->filter->isOutstanding()->where('due_at', '>=', $today)->each(function ($item) use (&$amount) {
-            $amount += $this->convertToDefault($item->amount_due, $item->currency_code, $item->currency_rate);
+            $amount += $this->convertToDefault($item->balance_due, $item->currency_code, $item->currency_rate);
         });
 
         return $amount;
@@ -331,7 +331,7 @@ class Contact extends Model
         $collection = $this->isCustomer() ? 'invoices' : 'bills';
 
         $this->$collection->filter->isOutstanding()->where('due_at', '<', $today)->each(function ($item) use (&$amount) {
-            $amount += $this->convertToDefault($item->amount_due, $item->currency_code, $item->currency_rate);
+            $amount += $this->convertToDefault($item->balance_due, $item->currency_code, $item->currency_rate);
         });
 
         return $amount;

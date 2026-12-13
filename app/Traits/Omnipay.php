@@ -62,7 +62,8 @@ trait Omnipay
     public function purchase($invoice, $request, $extra_options = [])
     {
         $default_options = [
-            'amount' => $invoice->amount - $invoice->paid,
+            // What is left after the payments and what apps settled, such as applied credits or retainers
+            'amount' => $invoice->balance_due,
             'currency' => $invoice->currency_code,
             'transactionId' => $invoice->id,
             'returnUrl' => $this->getReturnUrl($invoice),

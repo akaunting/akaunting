@@ -78,7 +78,8 @@ class Dashboard
                     $amounts['paid'][$date] += $amount;
                     break;
                 case 'partial':
-                    $paid = $invoice->paid;
+                    // In the default currency, as the amount is, and with what apps settled, such as applied credits
+                    $paid = $invoice->convertToDefault($invoice->getSettledAmount(), $invoice->currency_code, $invoice->currency_rate);
                     $remainder = $amount - $paid;
 
                     $amounts['paid'][$date] += $paid;
