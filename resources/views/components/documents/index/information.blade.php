@@ -111,7 +111,7 @@
                     </span>
 
                     <span>
-                        <x-money :amount="$document->amount" :currency="$document->currency_code" />
+                        <x-money :amount="$document->amount_due" :currency="$document->currency_code" />
                     </span>
                 </div>
             </div>

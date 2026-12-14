@@ -3,6 +3,7 @@
 namespace Tests\Feature\Purchases;
 
 use App\Exports\Purchases\Bills\Bills as Export;
+use App\Jobs\Banking\CreateBankingDocumentTransaction;
 use App\Jobs\Document\CreateDocument;
 use App\Jobs\Document\DeleteDocument;
 use App\Jobs\Document\UpdateDocument;
@@ -33,6 +34,43 @@ class BillsTest extends FeatureTestCase
             ->get(route('bills.index'))
             ->assertStatus(200)
             ->assertSeeText(trans_choice('general.bills', 2));
+    }
+
+    public function testItShouldShowTheAmountDueInTheListPreview()
+    {
+        $bill = $this->dispatch(new CreateDocument($this->getRequest()));
+
+        $this->dispatch(new CreateBankingDocumentTransaction($bill, [
+            'type' => Transaction::EXPENSE_TYPE,
+            'amount' => round($bill->amount / 4, 2),
+            'paid_at' => $bill->issued_at,
+            'currency_code' => $bill->currency_code,
+            'currency_rate' => $bill->currency_rate,
+        ]));
+
+        $bill = $bill->fresh();
+
+        $this->assertGreaterThan(0, $bill->amount_due);
+        $this->assertNotEquals($bill->amount, $bill->amount_due);
+
+        $html = $this->loginAs()
+            ->get(route('bills.index'))
+            ->assertOk()
+            ->getContent();
+
+        // The preview of this bill only
+        $start = strpos($html, 'id="tooltip-information-' . $bill->id . '"');
+
+        $this->assertNotFalse($start);
+
+        $html = substr($html, $start, strpos($html, '</ul>', $start) - $start);
+        $money = fn ($amount) => trim((string) $this->blade('<x-money :amount="$amount" :currency="$currency" />', ['amount' => $amount, 'currency' => $bill->currency_code]));
+
+        // What follows the "Due" label is the amount still due, not the bill's total
+        $after_due = substr($html, strrpos($html, trans('general.due')));
+
+        $this->assertStringContainsString($money($bill->amount_due), $after_due);
+        $this->assertStringNotContainsString($money($bill->amount), $after_due);
     }
 
     public function testItShouldSeeBillShowPage()
