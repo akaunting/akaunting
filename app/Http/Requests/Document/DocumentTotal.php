@@ -19,7 +19,7 @@ class DocumentTotal extends FormRequest
             'type' => 'required|string',
             'document_id' => 'required|integer|exists:documents,id,company_id,' . $company_id . ',deleted_at,NULL',
             'name' => 'required|string',
-            'amount' => 'required|amount',
+            'amount' => 'required|amount:0', // A tax or discount of 0 has its own total too
             'sort_order' => 'required|integer',
         ];
     }
