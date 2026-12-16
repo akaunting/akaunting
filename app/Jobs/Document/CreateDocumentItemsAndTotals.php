@@ -230,7 +230,8 @@ class CreateDocumentItemsAndTotals extends Job implements HasOwner, HasSource, S
 
             if (! empty($item['discount'])) {
                 if ($item['discount_type'] === 'percentage') {
-                    $discount_amount = ($item_amount * ($item['discount'] / 100));
+                    // Of the line before its discount, as CreateDocumentItem takes it off: the line total is after it
+                    $discount_amount = (float) $item['price'] * (float) calculation_to_quantity($item['quantity']) * ($item['discount'] / 100);
                 } else {
                     $discount_amount = $item['discount'];
                 }

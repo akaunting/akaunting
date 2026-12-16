@@ -123,10 +123,11 @@ class DiscountSummary extends Report
     /**
      * The discounts of the document, one line per item carrying the item category.
      *
-     * The line discount is worked out from the item itself: the item discount total
-     * of the document takes a percentage of the already discounted amount, i.e. 9
-     * for 10% of 100. The total discount is shared out the way the document does
-     * it, by what each item comes to after its own discount.
+     * The line discount is worked out from the item itself: documents saved before
+     * the item discount total was taken from the line before its discount store a
+     * percentage of the already discounted amount, i.e. 9 for 10% of 100. The total
+     * discount is shared out the way the document does it, by what each item comes
+     * to after its own discount.
      */
     protected function getDiscountLines(Document $document, array $codes): Collection
     {
