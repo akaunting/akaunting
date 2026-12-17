@@ -263,21 +263,75 @@ class RecurringCheck extends Command
     {
         $date_field = $this->getDateField($template);
 
-        $created_schedules = DB::table($template->getTable())
-                                ->where('type', $this->getRealType($template->type))
-                                ->where('parent_id', $template->id)
-                                ->get($date_field)
-                                ->transform(function ($item, $key) use ($date_field) {
+        $created = DB::table($template->getTable())
+                        ->where('type', $this->getRealType($template->type))
+                        ->where('parent_id', $template->id)
+                        ->get([$date_field, 'created_at']);
+
+        $created_schedules = $created->map(function ($item) use ($date_field) {
                                     return Date::parse($item->$date_field)->format('Y-m-d');
                                 })
                                 ->toArray();
 
+        $all_schedules = $recur->getRecurringSchedule();
+
         // Skip already created schedules
-        $schedules = $recur->getRecurringSchedule()->filter(function ($recurrence) use ($created_schedules) {
+        $schedules = $all_schedules->filter(function ($recurrence) use ($created_schedules) {
             return ! in_array($recurrence->getStart()->format('Y-m-d'), $created_schedules);
         });
 
-        return $schedules;
+        $schedule_dates = $all_schedules->map(fn ($recurrence) => $recurrence->getStart()->format('Y-m-d'))->toArray();
+
+        $tomorrow = $recur->getRecurringRuleTomorrowDate()->format('Y-m-d');
+
+        $due_dates = $schedules
+            ->map(fn ($recurrence) => $recurrence->getStart()->format('Y-m-d'))
+            ->filter(fn ($date) => $date < $tomorrow)
+            ->toArray();
+
+        $taken_dates = [];
+
+        // A record whose date was changed after it was created is off the schedule, but it was still made for one
+        // of its dates: the nearest one left that was due when the record was created, or it is created a second time
+        foreach ($created as $item) {
+            $date = Date::parse($item->$date_field)->format('Y-m-d');
+
+            if (in_array($date, $schedule_dates) || empty($item->created_at)) {
+                continue;
+            }
+
+            $created_date = Date::parse($item->created_at)->format('Y-m-d');
+
+            $nearest = null;
+
+            foreach ($due_dates as $key => $due_date) {
+                if ($due_date > $created_date) {
+                    continue;
+                }
+
+                $days = Date::parse($due_date)->diffInDays(Date::parse($date));
+
+                if (($nearest === null) || ($days < $nearest['days'])) {
+                    $nearest = ['key' => $key, 'days' => $days];
+                }
+            }
+
+            if ($nearest === null) {
+                continue;
+            }
+
+            $taken_dates[] = $due_dates[$nearest['key']];
+
+            unset($due_dates[$nearest['key']]);
+        }
+
+        if (empty($taken_dates)) {
+            return $schedules;
+        }
+
+        return $schedules->filter(function ($recurrence) use ($taken_dates) {
+            return ! in_array($recurrence->getStart()->format('Y-m-d'), $taken_dates);
+        });
     }
 
     protected function getDateField(Document|Transaction $template): string
