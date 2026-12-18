@@ -393,6 +393,15 @@ trait Import
 
         // Code is required for the category types showing it, so create the new category with the next available code
         if (! $this->hideCodeCategoryType($type)) {
+            // The code is unique, so a row carrying the code of a category means that category
+            if (! empty($row['category_code'])) {
+                $category_id = Category::withSubCategory()->where('code', (string) $row['category_code'])->pluck('id')->first();
+
+                if (!empty($category_id)) {
+                    return $category_id;
+                }
+            }
+
             $data['code'] = !empty($row['category_code']) ? (string) $row['category_code'] : (string) $this->getNextCategoryCode();
         }
 
