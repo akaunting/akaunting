@@ -51,17 +51,15 @@ class Content extends Component
                 continue;
             }
 
-            $transactions = 0;
-
-            foreach ($item->transactions as $transaction) {
-                $transactions += $transaction->getAmountConvertedToDefault();
-            }
+            // What is left at the rate of the document, as in the list of contacts, so a payment at another rate
+            // leaves no exchange difference
+            $balance = $item->convertToDefault($item->balance_due, $item->currency_code, $item->currency_rate);
 
             // Check if it's open or overdue invoice
             if ($item->due_at > $today) {
-                $totals['open'] += $item->getAmountConvertedToDefault() - $transactions;
+                $totals['open'] += $balance;
             } else {
-                $totals['overdue'] += $item->getAmountConvertedToDefault() - $transactions;
+                $totals['overdue'] += $balance;
             }
         }
 
