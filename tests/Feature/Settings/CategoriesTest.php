@@ -61,11 +61,11 @@ class CategoriesTest extends FeatureTestCase
     {
         $this->showCategoryCode();
 
-        $parent = Category::factory()->enabled()->income()->create(['code' => '700']);
+        $parent = Category::factory()->enabled()->income()->create(['code' => '97000']);
 
-        Category::factory()->enabled()->income()->create(['code' => '701', 'parent_id' => $parent->id]);
+        Category::factory()->enabled()->income()->create(['code' => '97001', 'parent_id' => $parent->id]);
 
-        foreach (['700', '701'] as $code) {
+        foreach (['97000', '97001'] as $code) {
             $this->withExceptionHandling()
                 ->loginAs()
                 ->postJson(route('categories.store'), array_merge($this->getRequest(), ['type' => Category::INCOME_TYPE, 'code' => $code]))
@@ -78,11 +78,11 @@ class CategoriesTest extends FeatureTestCase
     {
         $this->showCategoryCode();
 
-        Category::factory()->enabled()->income()->create(['code' => '700']);
+        Category::factory()->enabled()->income()->create(['code' => '97000']);
 
-        $category = Category::factory()->enabled()->income()->create(['code' => '701']);
+        $category = Category::factory()->enabled()->income()->create(['code' => '97001']);
 
-        $request = array_merge($this->getRequest(), ['type' => Category::INCOME_TYPE, 'code' => '701']);
+        $request = array_merge($this->getRequest(), ['type' => Category::INCOME_TYPE, 'code' => '97001']);
 
         $this->loginAs()
             ->patch(route('categories.update', $category->id), $request)
@@ -92,7 +92,7 @@ class CategoriesTest extends FeatureTestCase
 
         $this->withExceptionHandling()
             ->loginAs()
-            ->patchJson(route('categories.update', $category->id), array_merge($request, ['code' => '700']))
+            ->patchJson(route('categories.update', $category->id), array_merge($request, ['code' => '97000']))
             ->assertStatus(422)
             ->assertJsonValidationErrors(['code']);
     }
@@ -101,9 +101,9 @@ class CategoriesTest extends FeatureTestCase
     {
         $this->showCategoryCode();
 
-        Category::factory()->enabled()->income()->create(['code' => '700'])->delete();
+        Category::factory()->enabled()->income()->create(['code' => '97000'])->delete();
 
-        $request = array_merge($this->getRequest(), ['type' => Category::INCOME_TYPE, 'code' => '700']);
+        $request = array_merge($this->getRequest(), ['type' => Category::INCOME_TYPE, 'code' => '97000']);
 
         $this->loginAs()
             ->post(route('categories.store'), $request)
@@ -120,9 +120,9 @@ class CategoriesTest extends FeatureTestCase
     {
         $this->showCategoryCode();
 
-        $category = Category::factory()->enabled()->income()->create(['code' => '700']);
+        $category = Category::factory()->enabled()->income()->create(['code' => '97000']);
 
-        $id = $this->getImporter()->getCategoryIdFromName(['category_name' => 'Unknown', 'category_code' => '700'], Category::INCOME_TYPE);
+        $id = $this->getImporter()->getCategoryIdFromName(['category_name' => 'Unknown', 'category_code' => '97000'], Category::INCOME_TYPE);
 
         $this->assertEquals($category->id, $id);
     }
