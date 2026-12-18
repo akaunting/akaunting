@@ -23,7 +23,7 @@
         @else
             <x-link href="{!! $url !!}" class="bg-transparent" override="class">
                 <x-link.hover color="to-white">
-                    {{ $textAction }}
+                    {!! escape_vue($textAction, false) !!}
                 </x-link.hover>
             </x-link>
         @endif

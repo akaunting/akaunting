@@ -68,6 +68,20 @@ class OutputEscapingTest extends FeatureTestCase
         $this->assertStringContainsString('value="Ali&#39;s company"', $html);
     }
 
+    public function testItShouldEscapeTheTitleGivenToAComponentOnce()
+    {
+        // Loaded before the line is replaced, so the other lines of the file stay
+        trans('general.general');
+
+        app('translator')->addLines(['general.general' => "Seller's details"], 'en-GB');
+
+        $this->loginAs()
+            ->get(route('currencies.create'))
+            ->assertOk()
+            ->assertSee('Seller&#39;s details', false)
+            ->assertDontSee('Seller&amp;#39;s details', false);
+    }
+
     public function testItShouldEscapeTheNameInTheMessageOfADisabledTax()
     {
         $tax = Tax::factory()->enabled()->create(['name' => $this->payload]);
