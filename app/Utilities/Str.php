@@ -9,6 +9,7 @@ class Str
 {
     public static function getInitials($value, $length = 2)
     {
+        $value = IStr::squish((string) $value);
         $words = new Collection(explode(' ', $value));
 
         // if name contains single word, use first N character
