@@ -67,7 +67,7 @@ class CompaniesTest extends FeatureTestCase
         $this->loginAs()
             ->get(route('companies.edit', $company->id))
             ->assertOk()
-            ->assertSee($company->name);
+            ->assertSee(escape_vue($company->name), false);
     }
 
     public function testItShouldUpdateCompany()

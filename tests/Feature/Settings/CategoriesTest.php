@@ -10,6 +10,7 @@ use App\Jobs\Setting\DeleteCategory;
 use App\Models\Banking\Transaction;
 use App\Models\Document\Document;
 use App\Models\Setting\Category;
+use App\Traits\Import;
 use Illuminate\Support\Facades\DB;
 use Tests\Feature\FeatureTestCase;
 
@@ -54,6 +55,89 @@ class CategoriesTest extends FeatureTestCase
             ->postJson(route('categories.store'), $request)
             ->assertStatus(422)
             ->assertJsonValidationErrors(['parent_id']);
+    }
+
+    public function testItShouldNotCreateCategoryWithACodeAlreadyTaken()
+    {
+        $this->showCategoryCode();
+
+        $parent = Category::factory()->enabled()->income()->create(['code' => '97000']);
+
+        Category::factory()->enabled()->income()->create(['code' => '97001', 'parent_id' => $parent->id]);
+
+        foreach (['97000', '97001'] as $code) {
+            $this->withExceptionHandling()
+                ->loginAs()
+                ->postJson(route('categories.store'), array_merge($this->getRequest(), ['type' => Category::INCOME_TYPE, 'code' => $code]))
+                ->assertStatus(422)
+                ->assertJsonValidationErrors(['code']);
+        }
+    }
+
+    public function testItShouldUpdateCategoryKeepingItsCodeButNotTakingAnotherOne()
+    {
+        $this->showCategoryCode();
+
+        Category::factory()->enabled()->income()->create(['code' => '97000']);
+
+        $category = Category::factory()->enabled()->income()->create(['code' => '97001']);
+
+        $request = array_merge($this->getRequest(), ['type' => Category::INCOME_TYPE, 'code' => '97001']);
+
+        $this->loginAs()
+            ->patch(route('categories.update', $category->id), $request)
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+
+        $this->withExceptionHandling()
+            ->loginAs()
+            ->patchJson(route('categories.update', $category->id), array_merge($request, ['code' => '97000']))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['code']);
+    }
+
+    public function testItShouldCreateCategoryWithTheCodeOfADeletedOne()
+    {
+        $this->showCategoryCode();
+
+        Category::factory()->enabled()->income()->create(['code' => '97000'])->delete();
+
+        $request = array_merge($this->getRequest(), ['type' => Category::INCOME_TYPE, 'code' => '97000']);
+
+        $this->loginAs()
+            ->post(route('categories.store'), $request)
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+    }
+
+    /**
+     * A row naming a category that is not there yet, with the code of one that is, was linked to the one having the
+     * code, and must not fail on the unique rule of the request.
+     */
+    public function testItShouldFindTheCategoryOfAnImportedRowByItsCode()
+    {
+        $this->showCategoryCode();
+
+        $category = Category::factory()->enabled()->income()->create(['code' => '97000']);
+
+        $id = $this->getImporter()->getCategoryIdFromName(['category_name' => 'Unknown', 'category_code' => '97000'], Category::INCOME_TYPE);
+
+        $this->assertEquals($category->id, $id);
+    }
+
+    public function testItShouldCreateTheCategoryOfAnImportedRowPastTheCodeOfASubCategory()
+    {
+        $this->showCategoryCode();
+
+        $parent = Category::factory()->enabled()->income()->create(['code' => '90000']);
+
+        Category::factory()->enabled()->income()->create(['code' => '90001', 'parent_id' => $parent->id]);
+
+        $id = $this->getImporter()->getCategoryIdFromName(['category_name' => 'Imported'], Category::INCOME_TYPE);
+
+        $this->assertEquals('90002', Category::find($id)->code);
     }
 
     public function testItShouldSeeCategoryUpdatePage()
@@ -340,6 +424,21 @@ class CategoriesTest extends FeatureTestCase
 
         $this->assertEquals(90006, $code);
         $this->assertCount(1, $queries);
+    }
+
+    /**
+     * The code is hidden for the core types, and shown and required when an app like Double-Entry says so.
+     */
+    protected function showCategoryCode(): void
+    {
+        config(['type.category.' . Category::INCOME_TYPE . '.hide' => []]);
+    }
+
+    protected function getImporter(): object
+    {
+        return new class {
+            use Import;
+        };
     }
 
     public function getRequest()

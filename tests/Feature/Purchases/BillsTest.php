@@ -38,8 +38,8 @@ class BillsTest extends FeatureTestCase
 
     public function testItShouldShowTheAmountDueInTheListPreview()
     {
-        $request = $this->getRequest();
-        $request['status'] = 'received';
+        // The factory picks a random status, and a paid bill accepts no more payments
+        $request = Document::factory()->bill()->items()->received()->raw();
         $request['items'][0]['price'] = 100;
         $request['items'][0]['tax_ids'] = [];
 
@@ -55,7 +55,7 @@ class BillsTest extends FeatureTestCase
 
         $bill = $bill->fresh();
 
-        $this->assertSame(100.0, (float) $bill->amount);
+        $this->assertEquals(100, $bill->amount);
         $this->assertEquals(75, $bill->amount_due);
 
         $html = $this->loginAs()

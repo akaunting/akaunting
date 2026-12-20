@@ -5,6 +5,7 @@ namespace Tests\Feature\Common;
 use App\Http\Livewire\Menu\Notifications;
 use App\Jobs\Auth\CreateUser;
 use App\Models\Common\Media;
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Str;
@@ -72,6 +73,26 @@ class UploadsAndNotificationsTest extends FeatureTestCase
         $this->assertNotNull($mine->fresh()->read_at);
     }
 
+    public function testItShouldNotShowTheNotificationsOfTheUserOfAnEarlierRequest()
+    {
+        $this->loginAs();
+
+        $this->createNotification($this->user, 'Export of the earlier user');
+
+        Livewire::test(Notifications::class)
+            ->assertSee('Export of the earlier user');
+
+        // The next request, in the same process, by another user
+        $other = $this->dispatch(new CreateUser(array_merge(user_model_class()::factory()->raw(), ['enabled' => 1])));
+
+        $this->app->instance('request', Request::create('/'));
+
+        $this->loginAs($other);
+
+        Livewire::test(Notifications::class)
+            ->assertDontSee('Export of the earlier user');
+    }
+
     protected function uploadLogo()
     {
         $this->loginAs()
@@ -88,14 +109,14 @@ class UploadsAndNotificationsTest extends FeatureTestCase
         return setting('company.logo');
     }
 
-    protected function createNotification($user): DatabaseNotification
+    protected function createNotification($user, string $title = 'Export'): DatabaseNotification
     {
         return DatabaseNotification::create([
             'id' => (string) Str::uuid(),
             'type' => 'App\Notifications\Common\ExportCompleted',
             'notifiable_type' => $user->getMorphClass(),
             'notifiable_id' => $user->id,
-            'data' => ['file_name' => 'export.xlsx', 'title' => 'Export', 'description' => ''],
+            'data' => ['file_name' => 'export.xlsx', 'title' => $title, 'description' => ''],
         ]);
     }
 }

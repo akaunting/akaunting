@@ -30,10 +30,10 @@
     @endif
 
     @if (! empty($label))
-    title="{{ $label }}"
+    title="{!! escape_vue($label, false) !!}"
     @endif
 
-    placeholder="{{ $placeholder }}"
+    placeholder="{!! escape_vue($placeholder, false) !!}"
 
     name="{{ $name }}"
 

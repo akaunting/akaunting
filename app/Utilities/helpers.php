@@ -672,7 +672,7 @@ if (! function_exists('escape_vue')) {
             return $value->toHtml();
         }
 
-        return str_replace('{{', '{&#8203;{', e($value, $double_encode));
+        return str_replace(['&#039;', '{{'], ['&#39;', '{&#8203;{'], e($value, $double_encode));
     }
 }
 
