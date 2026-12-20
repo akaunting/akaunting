@@ -38,11 +38,16 @@ class BillsTest extends FeatureTestCase
 
     public function testItShouldShowTheAmountDueInTheListPreview()
     {
-        $bill = $this->dispatch(new CreateDocument($this->getRequest()));
+        $request = $this->getRequest();
+        $request['status'] = 'received';
+        $request['items'][0]['price'] = 100;
+        $request['items'][0]['tax_ids'] = [];
+
+        $bill = $this->dispatch(new CreateDocument($request));
 
         $this->dispatch(new CreateBankingDocumentTransaction($bill, [
             'type' => Transaction::EXPENSE_TYPE,
-            'amount' => round($bill->amount / 4, 2),
+            'amount' => 25,
             'paid_at' => $bill->issued_at,
             'currency_code' => $bill->currency_code,
             'currency_rate' => $bill->currency_rate,
@@ -50,8 +55,8 @@ class BillsTest extends FeatureTestCase
 
         $bill = $bill->fresh();
 
-        $this->assertGreaterThan(0, $bill->amount_due);
-        $this->assertNotEquals($bill->amount, $bill->amount_due);
+        $this->assertSame(100.0, (float) $bill->amount);
+        $this->assertEquals(75, $bill->amount_due);
 
         $html = $this->loginAs()
             ->get(route('bills.index'))
