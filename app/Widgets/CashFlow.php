@@ -154,39 +154,40 @@ class CashFlow extends Widget
             }
         }
 
-        // Only select the columns the totals loop actually needs (paid_at, type
-        // and the currency fields used by getAmountConvertedToDefault) so we don't
-        // pull every column of potentially huge transaction sets into memory.
+        // Let the database sum the amounts per day and currency rate, so that the widget reads at
+        // most one row per day and rate instead of loading every transaction of the year as a model.
         $query = Transaction::$type()
             ->whereBetween('paid_at', [$this->start_date, $this->end_date])
-            ->isNotTransfer()
-            ->select(['paid_at', 'amount', 'currency_code', 'currency_rate', 'type']);
+            ->isNotTransfer();
 
-        $items = $this->applyFilters($query)->get();
+        $query = $this->applyFilters($query);
 
-        $this->setTotals($totals, $items, $date_format);
+        $column = $query->getQuery()->getGrammar()->wrap($query->getModel()->qualifyColumn('paid_at'));
+
+        $rows = $query->toBase()
+            ->selectRaw('DATE(' . $column . ') as day, currency_code, currency_rate, SUM(amount) as amount')
+            ->groupByRaw('DATE(' . $column . '), currency_code, currency_rate')
+            ->get();
+
+        $this->setTotals($totals, $rows, $date_format, $type);
 
         return $totals;
     }
 
-    private function setTotals(&$totals, $items, $date_format): void
+    private function setTotals(&$totals, $rows, $date_format, $type = 'income'): void
     {
-        $type = 'income';
-
-        foreach ($items as $item) {
-            $type = $item->type;
-
+        foreach ($rows as $row) {
             if ($this->period == 'month') {
-                $i = Date::parse($item->paid_at)->format($date_format);
+                $i = Date::parse($row->day)->format($date_format);
             } else {
-                $i = Date::parse($item->paid_at)->quarter;
+                $i = Date::parse($row->day)->quarter;
             }
 
             if (!isset($totals[$i])) {
                 continue;
             }
 
-            $totals[$i] += $item->getAmountConvertedToDefault();
+            $totals[$i] += $this->convertToDefault((double) $row->amount, $row->currency_code, $row->currency_rate);
         }
 
         $precision = currency()->getPrecision();
