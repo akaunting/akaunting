@@ -8,4 +8,8 @@ return [
         'disable_last'          => '錯誤：無法禁用最後一個面板。請先創建一個新面板！',
     ],
 
+    'form_description' => [
+        'general'               => '選擇您希望能存取新控制面板的使用者。',
+    ],
+
 ];
