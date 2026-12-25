@@ -25,6 +25,10 @@ class StrTest extends TestCase
             $this->assertSame('AD', Str::getInitials('  Ada  '));
             $this->assertSame('ABC', Str::getInitials("A\tB\u{00A0}C", 3));
             $this->assertSame('', Str::getInitials('   '));
+            // Non-ASCII initials must uppercase too (strtoupper is byte-wise).
+            $this->assertSame('ÉZ', Str::getInitials('émile zola'));
+            $this->assertSame('ÜB', Str::getInitials('ülrich böhm'));
+            $this->assertSame('ÉM', Str::getInitials('émile'));
         } finally {
             Container::setInstance($original);
         }
