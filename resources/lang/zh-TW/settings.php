@@ -3,7 +3,7 @@
 return [
 
     'company' => [
-        'description'                   => '\'更改公司名稱、電子郵件、地址、稅號等等',
+        'description'                   => '更改公司名稱、電子郵件、地址、稅號等等',
         'search_keywords'               => '公司, 名稱, 電子郵件, 電話, 地址, 國家, 統一編號, 標誌, 城市, 鄉鎮, 州, 省, 郵遞區號',
         'name'                          => '名稱',
         'email'                         => '電子郵件',
@@ -19,7 +19,7 @@ return [
     ],
 
     'localisation' => [
-        'description'                   => '設置財年、時區、日期格式和更多局部信息',
+        'description'                   => '設定財年、時區、日期格式和更多在地化資訊',
         'search_keywords'               => '會計, 年度, 開始, 標示, 時間, 時區, 日期, 格式, 分隔符號, 折扣, 百分比',
         'financial_start'               => '財年開始',
         'timezone'                      => '時區',
@@ -82,7 +82,7 @@ return [
         'due_custom'                    => '自訂天數',
         'due_custom_day'                => '天後',
         'choose_template'               => '選擇發票範本',
-        'default'                       => '默認',
+        'default'                       => '預設',
         'classic'                       => '傳統',
         'modern'                        => '新式',
         'logo_size_width'               => '標誌寬度',
@@ -111,7 +111,7 @@ return [
     ],
 
     'default' => [
-        'description'                   => '默認賬戶、貨幣、公司語言',
+        'description'                   => '預設帳戶、貨幣、公司語言',
         'search_keywords'               => '帳戶, 幣別, 語言, 稅額, 付款, 方式, 分頁',
         'list_limit'                    => '每頁行數',
         'use_gravatar'                  => '使用 Gravatar',
@@ -160,13 +160,13 @@ return [
             'tags'                      => '<strong>可用標簽：</strong> :tag_list',
             'invoice_new_customer'      => '新發票範本 (發送給客戶)',
             'invoice_remind_customer'   => '發票提醒範本 (發送給客戶)',
-            'invoice_remind_admin'      => '發票提醒範本 (發送給管理員)\'',
+            'invoice_remind_admin'      => '發票提醒範本 (發送給管理員)',
             'invoice_recur_customer'    => '定期發票範本 (發送給客戶)',
             'invoice_recur_admin'       => '定期發票範本 (發送給管理員)',
             'invoice_view_admin'        => '發票檢視範本 (傳送給管理員)',
             'invoice_payment_customer'  => '接收付款範本 (發送給客戶)',
-            'invoice_payment_admin'     => '收到付款範本 (發送給管理員)\'',
-            'bill_remind_admin'         => '帳單提醒範本 (發送給管理員)\'',
+            'invoice_payment_admin'     => '收到付款範本 (發送給管理員)',
+            'bill_remind_admin'         => '帳單提醒範本 (發送給管理員)',
             'bill_recur_admin'          => '定期帳單範本 (發送給管理員)',
             'payment_received_customer' => '付款收據範本 (傳送給客戶)',
             'payment_made_vendor'       => '已付款範本 (傳送給供應商)',
@@ -177,7 +177,7 @@ return [
         'name'                          => '計劃任務',
         'description'                   => '定期的自動提醒和指令',
         'search_keywords'               => '自動, 提醒, 定期, cron, 指令',
-        'send_invoice'                  => '傳送訂單提醒',
+        'send_invoice'                  => '傳送發票提醒',
         'invoice_days'                  => '於到期日後傳送',
         'send_bill'                     => '傳送帳單提醒',
         'bill_days'                     => '於到期日前傳送',
@@ -198,7 +198,7 @@ return [
     ],
 
     'currencies' => [
-        'description'                   => '創建、管理貨幣並設定它們的兌換率',
+        'description'                   => '建立、管理貨幣並設定它們的兌換率',
         'search_keywords'               => '預設, 幣別, 貨幣, 代碼, 匯率, 符號, 精確度, 位置, 小數, 千分位, 標記, 分隔符號',
     ],
 

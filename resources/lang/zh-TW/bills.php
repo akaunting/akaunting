@@ -18,7 +18,7 @@ return [
     'tax_total'             => '稅額',
     'total'                 => '總計',
 
-    'item_name'             => '產品名稱 | 產品名稱',
+    'item_name'             => '產品名稱|產品名稱',
     'recurring_bills'       => '定期帳單|定期帳單',
 
     'show_discount'         => ':discount% 折扣',
@@ -37,7 +37,7 @@ return [
     'mark_cancelled'        => '標記為已取消',
     'download_pdf'          => '下載 PDF格式',
     'send_mail'             => '傳送電子郵件',
-    'create_bill'           => '創建帳單',
+    'create_bill'           => '建立帳單',
     'receive_bill'          => '接收帳單',
     'make_payment'          => '取消付款',
 
@@ -49,7 +49,7 @@ return [
         'draft'             => '這是 <b>草稿</b> 帳單, 在簽收後將反映在圖表上。',
 
         'status' => [
-            'created'       => '創建於 :date',
+            'created'       => '建立於 :date',
             'receive' => [
                 'draft'     => '未發送',
                 'received'  => '簽收於 :date',

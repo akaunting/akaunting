@@ -2,7 +2,7 @@
 
 return [
 
-    'api_key'               => 'API 密鑰',
+    'api_key'               => 'API 金鑰',
     'my_apps'               => '我的應用程式',
     'checkout'              => '結帳',
     'documentation'         => '文件',
@@ -35,9 +35,9 @@ return [
     'if_paid_year'          => '或年付時 <strong>:price/月</strong>',
     'install'               => '安裝',
     'buy_now'               => '現在購買',
-    'get_api_key'           => '<a href=":url" target="_blank">點擊這裡</a> 獲取您的 API 密鑰。',
+    'get_api_key'           => '<a href=":url" target="_blank" class="text-green">點擊這裡</a>取得您的 API 金鑰。',
     'no_apps'               => '此分類中尚無應用程式。',
-    'become_developer'      => '您是開發者嗎？ <a href=":url" target="_blank">在這裡</a> 您可以學習如何創建一個 app 並立即開始銷售！',
+    'become_developer'      => '您是開發者嗎？ <a href=":url" target="_blank">在這裡</a> 您可以學習如何建立一個 app 並立即開始銷售！',
     'recommended_apps'      => '推薦的程序',
     'can_not_install'       => '月付訂閱僅適用於雲端服務。 <a href="https://akaunting.com/upgrade-to-yearly" target="_blank">了解更多。</a>',
     'apps_managing'         => '查看最熱門的應用程式，立即開始以專業方式管理您的財務。',
@@ -90,13 +90,13 @@ return [
         'file_copy'         => '模板 :module 複製中',
         'finish'            => '模板 :module 完成安裝中',
         'redirect'          => '模板 :module 已完成安裝，將跳轉至更新頁面。',
-        'install'           => '正在安裝模板 :module ',
+        'install'           => '正在安裝 :module',
     ],
 
     'errors' => [
         'purchase'          => '您應該購買／續訂 :module！',
         'download'          => '無法下載 :module',
-        'zip'               => '無法創建 :module zip 文件',
+        'zip'               => '無法建立 :module zip 文件',
         'unzip'             => '無法解壓 :module',
         'file_copy'         => '無法復制 :module 文件',
         'finish'            => '無法完成 :module 安裝',
