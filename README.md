@@ -42,6 +42,14 @@ its asset URLs accordingly.
 
 > If you prefer, `php artisan serve` also works for a quick local run.
 
+### Larger companies and more than one server
+
+The defaults (`CACHE_DRIVER=file`, `SESSION_DRIVER=file`, `QUEUE_CONNECTION=sync`) need nothing but PHP and a database. For companies with many records, or to run several web servers:
+
+* Run a queue worker (`php artisan queue:work`) and set `QUEUE_CONNECTION` to `database` or `redis`, so that the jobs and listeners that implement `ShouldQueue` no longer run inside the web request.
+* Use a shared store such as Redis for `CACHE_DRIVER` and `SESSION_DRIVER`. The report cache (`REPORT_CACHE_ENABLED`) and the sessions must be shared by all web servers behind a load balancer.
+* Keep the scheduler running (`php artisan schedule:run` every minute from cron) for reminders and recurring documents.
+
 ## Contributing
 
 Please, be very clear on your commit messages and Pull Requests, empty Pull Request messages may be rejected without reason.
