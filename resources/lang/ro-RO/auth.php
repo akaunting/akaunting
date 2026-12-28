@@ -77,6 +77,12 @@ return [
         'button'            => 'Resetare Parolă',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Adresa de e-mail a contului dvs. a fost schimbată',
+        'message_1'         => 'Adresa de e-mail a contului dvs. a fost schimbată, deci nu vă mai puteți autentifica cu aceasta.',
+        'message_2'         => 'Dacă nu ați făcut dvs. această modificare, contactați imediat administratorul.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Primești acest email deoarece ești invitat să te alături în Akaunting.',
         'message_2'         => 'Dacă nu dorești să te alături, nu este necesară nicio acțiune suplimentară.',

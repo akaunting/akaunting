@@ -77,6 +77,12 @@ return [
         'button'            => 'Nulstil adgangskode',
     ],
 
+    'email_changed' => [
+        'subject'           => 'E-mailadressen på din konto er ændret',
+        'message_1'         => 'E-mailadressen på din konto er ændret, så du kan ikke længere logge ind med denne adresse.',
+        'message_2'         => 'Hvis du ikke har foretaget ændringen, skal du straks kontakte din administrator.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Du modtager denne e-mail, fordi du er inviteret til at deltage i Akaunting.',
         'message_2'         => 'Hvis du ikke ønsker at deltage, er der ikke behov for yderligere handling.',

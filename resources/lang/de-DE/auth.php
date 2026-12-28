@@ -77,6 +77,12 @@ return [
         'button'            => 'Passwort zurücksetzen',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Die E-Mail-Adresse Ihres Kontos wurde geändert',
+        'message_1'         => 'Die E-Mail-Adresse Ihres Kontos wurde geändert. Mit dieser Adresse können Sie sich nicht mehr anmelden.',
+        'message_2'         => 'Wenn Sie diese Änderung nicht vorgenommen haben, wenden Sie sich bitte umgehend an Ihren Administrator.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Sie erhalten diese E-Mail, weil Sie zur Mitarbeit bei Akaunting eingeladen wurden.',
         'message_2'         => 'Wenn Sie nicht beitreten möchten, ist keine weitere Aktion erforderlich.',

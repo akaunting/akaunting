@@ -61,4 +61,10 @@ return [
         'button'        => 'Redefinir Palavra-passe',
     ],
 
+    'email_changed' => [
+        'subject'           => 'O endereço de e-mail da sua conta foi alterado',
+        'message_1'         => 'O endereço de e-mail da sua conta foi alterado, pelo que já não pode iniciar sessão com este.',
+        'message_2'         => 'Se não efetuou esta alteração, contacte de imediato o seu administrador.',
+    ],
+
 ];

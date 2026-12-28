@@ -61,4 +61,10 @@ return [
         'button'        => 'Şifrə sıfırlama',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Hesabınızın e-poçt ünvanı dəyişdirildi',
+        'message_1'         => 'Hesabınızın e-poçt ünvanı dəyişdirildi, artıq bu ünvanla daxil ola bilməzsiniz.',
+        'message_2'         => 'Bu dəyişikliyi siz etməmisinizsə, dərhal administratorunuzla əlaqə saxlayın.',
+    ],
+
 ];

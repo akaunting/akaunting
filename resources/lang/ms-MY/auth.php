@@ -77,6 +77,12 @@ return [
         'button'            => 'Tetap Semula Kata Laluan',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Alamat e-mel akaun anda telah ditukar',
+        'message_1'         => 'Alamat e-mel akaun anda telah ditukar, jadi anda tidak lagi boleh log masuk dengan alamat ini.',
+        'message_2'         => 'Jika anda tidak membuat perubahan ini, sila hubungi pentadbir anda dengan segera.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Anda menerima e-mel ini kerana anda dijemput untuk menyertai Akaunting.',
         'message_2'         => 'Jika anda tidak ingin menyertai, tiada tindakan lanjut diperlukan.',

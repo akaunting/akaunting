@@ -78,6 +78,12 @@ Napaka: ni mogoče preklicati podjetja! Podjetju :company mora biti dodeljen vsa
         'button'            => 'Ponastavitev gesla',
     ],
 
+    'email_changed' => [
+        'subject'           => 'E-poštni naslov vašega računa je bil spremenjen',
+        'message_1'         => 'E-poštni naslov vašega računa je bil spremenjen, zato se s tem naslovom ne morete več prijaviti.',
+        'message_2'         => 'Če te spremembe niste naredili vi, se takoj obrnite na skrbnika.',
+    ],
+
     'invitation' => [
         'message_1'         => '
 To e-pošto ste prejeli, ker ste vabljeni, da se pridružite Programu Akaunting.',

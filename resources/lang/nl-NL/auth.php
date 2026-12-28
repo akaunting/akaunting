@@ -77,6 +77,12 @@ return [
         'button'            => 'Wachtwoord resetten',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Het e-mailadres van uw account is gewijzigd',
+        'message_1'         => 'Het e-mailadres van uw account is gewijzigd. U kunt niet meer inloggen met dit adres.',
+        'message_2'         => 'Als u deze wijziging niet hebt aangebracht, neem dan direct contact op met uw beheerder.',
+    ],
+
     'invitation' => [
         'message_1'         => 'U ontvangt deze e-mail omdat u bent uitgenodigd om deel te nemen aan Akaunting.',
         'message_2'         => 'Als u niet mee wilt doen, hoeft u verder niets te doen.',

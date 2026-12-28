@@ -77,6 +77,12 @@ return [
         'button'            => 'Restabliment de contrasenya',
     ],
 
+    'email_changed' => [
+        'subject'           => 'S\'ha canviat l\'adreça electrònica del vostre compte',
+        'message_1'         => 'S\'ha canviat l\'adreça electrònica del vostre compte, per tant ja no podeu iniciar la sessió amb aquesta.',
+        'message_2'         => 'Si no heu fet aquest canvi, contacteu immediatament amb el vostre administrador.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Estàs rebent aquest correu electrònic perquè estàs convidat a unir-te a l\'Akaunting.',
         'message_2'         => 'Si no t\'hi vols unir, no cal que facis res més.',

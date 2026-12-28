@@ -61,4 +61,10 @@ return [
         'button'        => 'Atstatyti slaptažodį',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Jūsų paskyros el. pašto adresas pakeistas',
+        'message_1'         => 'Jūsų paskyros el. pašto adresas pakeistas, todėl šiuo adresu prisijungti nebegalite.',
+        'message_2'         => 'Jei šio pakeitimo neatlikote, nedelsdami susisiekite su administratoriumi.',
+    ],
+
 ];

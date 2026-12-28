@@ -77,6 +77,12 @@ return [
         'button'            => 'Réinitialiser le mot de passe',
     ],
 
+    'email_changed' => [
+        'subject'           => 'L\'adresse e-mail de votre compte a été modifiée',
+        'message_1'         => 'L\'adresse e-mail de votre compte a été modifiée. Vous ne pouvez plus vous connecter avec celle-ci.',
+        'message_2'         => 'Si vous n\'êtes pas à l\'origine de cette modification, veuillez contacter immédiatement votre administrateur.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Vous recevez cet e-mail parce que vous êtes invité à rejoindre Akaunting.',
         'message_2'         => 'Si vous ne voulez pas vous inscrire, aucune action supplémentaire n\'est requise.',

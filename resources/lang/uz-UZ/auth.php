@@ -61,4 +61,10 @@ return [
         'button'        => 'Parolni Yangilash',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Hisobingizning elektron pochta manzili o\'zgartirildi',
+        'message_1'         => 'Hisobingizning elektron pochta manzili o\'zgartirildi, endi bu manzil bilan kira olmaysiz.',
+        'message_2'         => 'Agar bu o\'zgarishni siz qilmagan bo\'lsangiz, darhol administratoringizga murojaat qiling.',
+    ],
+
 ];

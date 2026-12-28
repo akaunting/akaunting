@@ -61,4 +61,10 @@ return [
         'button'        => 'Rivendos Fjalëkalimin',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Adresa e emailit e llogarisë suaj u ndryshua',
+        'message_1'         => 'Adresa e emailit e llogarisë suaj u ndryshua, prandaj nuk mund të hyni më me këtë adresë.',
+        'message_2'         => 'Nëse nuk e keni bërë ju këtë ndryshim, ju lutemi kontaktoni menjëherë administratorin tuaj.',
+    ],
+
 ];

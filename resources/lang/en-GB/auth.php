@@ -77,6 +77,12 @@ return [
         'button'            => 'Reset Password',
     ],
 
+    'email_changed' => [
+        'subject'           => 'The email address of your account has been changed',
+        'message_1'         => 'The email address of your account has been changed, so you can no longer sign in with this one.',
+        'message_2'         => 'If you did not make this change, please contact your administrator right away.',
+    ],
+
     'invitation' => [
         'message_1'         => 'You are receiving this email because you are invited to join the Akaunting.',
         'message_2'         => 'If you do not want to join, no further action is required.',

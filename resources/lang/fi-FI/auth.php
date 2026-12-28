@@ -77,6 +77,12 @@ return [
         'button'            => 'Palauta salasana',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Tilisi sähköpostiosoite on vaihdettu',
+        'message_1'         => 'Tilisi sähköpostiosoite on vaihdettu, joten et voi enää kirjautua tällä osoitteella.',
+        'message_2'         => 'Jos et tehnyt tätä muutosta, ota heti yhteyttä järjestelmänvalvojaan.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Sait tämän viestin koska sinut on kutsuttu mukaan käyttämään Akaunting:ia ',
         'message_2'         => 'Jos et halua liittyä, ei sinun tarvitse tehdä mitään.',

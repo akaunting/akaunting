@@ -61,4 +61,10 @@ return [
         'button'        => 'Endurstilla lykilorð',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Netfangi reikningsins þíns hefur verið breytt',
+        'message_1'         => 'Netfangi reikningsins þíns hefur verið breytt og því geturðu ekki lengur skráð þig inn með þessu netfangi.',
+        'message_2'         => 'Ef þú gerðir ekki þessa breytingu skaltu hafa samband við kerfisstjórann þinn strax.',
+    ],
+
 ];

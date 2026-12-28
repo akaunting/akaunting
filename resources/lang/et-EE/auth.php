@@ -61,4 +61,10 @@ return [
         'button'        => 'Lähtesta parool',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Teie konto e-posti aadress on muudetud',
+        'message_1'         => 'Teie konto e-posti aadress on muudetud, seega ei saa te selle aadressiga enam sisse logida.',
+        'message_2'         => 'Kui te seda muudatust ei teinud, võtke kohe ühendust oma administraatoriga.',
+    ],
+
 ];

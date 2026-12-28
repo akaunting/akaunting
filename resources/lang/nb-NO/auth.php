@@ -61,4 +61,10 @@ return [
         'button'        => 'Nullstill passord',
     ],
 
+    'email_changed' => [
+        'subject'           => 'E-postadressen til kontoen din er endret',
+        'message_1'         => 'E-postadressen til kontoen din er endret, så du kan ikke lenger logge inn med denne adressen.',
+        'message_2'         => 'Hvis du ikke har gjort denne endringen, må du kontakte administratoren din umiddelbart.',
+    ],
+
 ];

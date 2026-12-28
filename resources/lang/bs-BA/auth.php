@@ -76,6 +76,12 @@ return [
         'button'            => 'Poništi lozinku',
     ],
 
+    'email_changed' => [
+        'subject'           => 'E-mail adresa vašeg računa je promijenjena',
+        'message_1'         => 'E-mail adresa vašeg računa je promijenjena, pa se ovom adresom više ne možete prijaviti.',
+        'message_2'         => 'Ako niste vi napravili ovu promjenu, odmah se obratite administratoru.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Primili ste ovaj email jer ste pozvani da se pridružite Akauntingu.',
         'message_2'         => 'Ako ne želite da se pridružite, nisu potrebne dodatne radnje.',

@@ -77,6 +77,12 @@ return [
         'button'            => 'Resetuj hasło',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Adres e-mail Twojego konta został zmieniony',
+        'message_1'         => 'Adres e-mail Twojego konta został zmieniony, więc nie możesz już logować się tym adresem.',
+        'message_2'         => 'Jeśli to nie Ty dokonałeś tej zmiany, natychmiast skontaktuj się z administratorem.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Otrzymujesz tę wiadomość, ponieważ zostałeś zaproszony do dołączenia do Akaunting.',
         'message_2'         => 'Jeśli nie chcesz dołączyć, nie są wymagane żadne dalsze działania.',

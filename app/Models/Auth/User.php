@@ -3,6 +3,7 @@
 namespace App\Models\Auth;
 
 use Akaunting\Sortable\Traits\Sortable;
+use App\Notifications\Auth\EmailChanged;
 use App\Notifications\Auth\Reset;
 use App\Traits\HasApiTokens;
 use App\Traits\Media;
@@ -17,6 +18,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Laratrust\Traits\LaratrustUserTrait;
 use Lorisleiva\LaravelSearchString\Concerns\SearchString;
@@ -79,6 +82,10 @@ class User extends Authenticatable implements HasLocalePreference
             if ($model->wasChanged('password')) {
                 $model->passwordChanged();
             }
+
+            if ($model->wasChanged('email')) {
+                $model->emailChanged((string) $model->getOriginal('email'));
+            }
         });
     }
 
@@ -140,6 +147,34 @@ class User extends Authenticatable implements HasLocalePreference
                 $this->getAuthIdentifier() . '|' . $this->getRememberToken() . '|' . $this->getAuthPassword()
             ));
         }
+    }
+
+    /**
+     * The reset link and the codes to sign in are sent to the email, so the last address is told
+     * that it is changed. A mail that cannot be sent does not stop the change.
+     *
+     * @param string $old_email
+     */
+    public function emailChanged(string $old_email): void
+    {
+        if (empty($old_email) || (mb_strtolower($old_email) === mb_strtolower((string) $this->email))) {
+            return;
+        }
+
+        // The address of an invitation is corrected before anyone has used it
+        if (empty($this->last_logged_in_at) && $this->hasPendingInvitation()) {
+            return;
+        }
+
+        $notification = (new EmailChanged)->locale($this->locale);
+
+        DB::afterCommit(function () use ($old_email, $notification) {
+            try {
+                Notification::route('mail', $old_email)->notify($notification);
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
     }
 
     /**

@@ -77,6 +77,12 @@ return [
         'button'            => 'Redefinir senha',
     ],
 
+    'email_changed' => [
+        'subject'           => 'O endereço de e-mail da sua conta foi alterado',
+        'message_1'         => 'O endereço de e-mail da sua conta foi alterado, portanto você não pode mais entrar com este.',
+        'message_2'         => 'Se você não fez essa alteração, entre em contato com seu administrador imediatamente.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Você está recebendo este e-mail porque foi convidado a juntar-se ao Akaunting.',
         'message_2'         => 'Se não deseja participar, nenhuma outra ação é necessária.',

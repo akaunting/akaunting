@@ -77,6 +77,12 @@ return [
         'button'            => 'Obnovenie hesla',
     ],
 
+    'email_changed' => [
+        'subject'           => 'E-mailová adresa vášho účtu bola zmenená',
+        'message_1'         => 'E-mailová adresa vášho účtu bola zmenená, touto adresou sa už nemôžete prihlásiť.',
+        'message_2'         => 'Ak ste túto zmenu nevykonali vy, ihneď kontaktujte svojho správcu.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Tento e-mail ste dostali, pretože ste pozvaní do Akauntingu.',
         'message_2'         => 'Ak sa nechcete pripojiť, nie sú potrebné žiadne ďalšie kroky.',

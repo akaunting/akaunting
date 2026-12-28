@@ -77,6 +77,12 @@ return [
         'button'            => 'Restablecer contraseña',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Se ha cambiado la dirección de correo de su cuenta',
+        'message_1'         => 'Se ha cambiado la dirección de correo de su cuenta, por lo que ya no puede iniciar sesión con esta.',
+        'message_2'         => 'Si no ha realizado este cambio, póngase en contacto con su administrador de inmediato.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Ha recibido este correo electrónico porque se le ha invitado a unirse a Akaunting.',
         'message_2'         => 'Si no desea unirse, no se requiere ninguna acción adicional.',

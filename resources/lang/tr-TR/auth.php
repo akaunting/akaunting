@@ -77,6 +77,12 @@ return [
         'button'            => 'Şifre Sıfırlama',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Hesabınızın e-posta adresi değiştirildi',
+        'message_1'         => 'Hesabınızın e-posta adresi değiştirildi, artık bu adresle giriş yapamazsınız.',
+        'message_2'         => 'Bu değişikliği siz yapmadıysanız lütfen hemen yöneticinizle iletişime geçin.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Akaunting\'e katılmaya davet edildiğiniz için bu e-postayı alıyorsunuz.',
         'message_2'         => 'Eğer katılmak istemiyorsanız, herhangi bir işlem yapmanıza gerek yoktur.',

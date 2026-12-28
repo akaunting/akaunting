@@ -59,4 +59,10 @@ return [
         'button'        => 'Đặt lại Mật khẩu',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Địa chỉ email của tài khoản bạn đã được thay đổi',
+        'message_1'         => 'Địa chỉ email của tài khoản bạn đã được thay đổi, vì vậy bạn không thể đăng nhập bằng địa chỉ này nữa.',
+        'message_2'         => 'Nếu bạn không thực hiện thay đổi này, vui lòng liên hệ ngay với quản trị viên của bạn.',
+    ],
+
 ];

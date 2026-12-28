@@ -77,6 +77,12 @@ return [
         'button'            => 'Obnovit heslo',
     ],
 
+    'email_changed' => [
+        'subject'           => 'E-mailová adresa vašeho účtu byla změněna',
+        'message_1'         => 'E-mailová adresa vašeho účtu byla změněna, touto adresou se již nemůžete přihlásit.',
+        'message_2'         => 'Pokud jste tuto změnu neprovedli vy, ihned kontaktujte svého správce.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Obdrželi jste tento e-mail, protože jste pozváni do Akauntingu.',
         'message_2'         => 'Pokud se nechcete připojit, není nutné žádné další akce.',

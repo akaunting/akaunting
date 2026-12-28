@@ -61,4 +61,10 @@ return [
         'button'        => 'Resetiranje lozinke',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Adresa e-pošte vašeg računa je promijenjena',
+        'message_1'         => 'Adresa e-pošte vašeg računa je promijenjena, pa se ovom adresom više ne možete prijaviti.',
+        'message_2'         => 'Ako niste vi napravili ovu promjenu, odmah se obratite administratoru.',
+    ],
+
 ];

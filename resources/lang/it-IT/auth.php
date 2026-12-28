@@ -77,6 +77,12 @@ return [
         'button'            => 'Reimposta password',
     ],
 
+    'email_changed' => [
+        'subject'           => 'L\'indirizzo email del tuo account è stato modificato',
+        'message_1'         => 'L\'indirizzo email del tuo account è stato modificato, quindi non puoi più accedere con questo.',
+        'message_2'         => 'Se non hai effettuato tu questa modifica, contatta subito il tuo amministratore.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Hai ricevuto questa email perché sei stato invitato a partecipare ad Akaunting.',
         'message_2'         => 'Se non vuoi iscriverti, non sono necessarie ulteriori azioni.',

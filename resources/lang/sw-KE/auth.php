@@ -25,4 +25,10 @@ return [
         'default_lost'        => 'Kampuni yako chaguomsingi haipatikani tena. Tafadhali chagua nyingine.',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Anwani ya barua pepe ya akaunti yako imebadilishwa',
+        'message_1'         => 'Anwani ya barua pepe ya akaunti yako imebadilishwa, kwa hivyo huwezi tena kuingia kwa anwani hii.',
+        'message_2'         => 'Ikiwa hukufanya mabadiliko haya, tafadhali wasiliana na msimamizi wako mara moja.',
+    ],
+
 ];

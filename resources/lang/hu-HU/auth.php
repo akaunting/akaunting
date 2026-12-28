@@ -62,4 +62,10 @@ Nyitóoldal',
         'button'        => 'Jelszó visszaállítása',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Megváltozott a fiókja e-mail-címe',
+        'message_1'         => 'Megváltozott a fiókja e-mail-címe, ezért ezzel a címmel már nem tud bejelentkezni.',
+        'message_2'         => 'Ha nem Ön végezte ezt a módosítást, azonnal forduljon a rendszergazdához.',
+    ],
+
 ];

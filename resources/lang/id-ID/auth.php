@@ -77,6 +77,12 @@ return [
         'button'            => 'Atur Ulang Kata Sandi',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Alamat email akun Anda telah diubah',
+        'message_1'         => 'Alamat email akun Anda telah diubah, sehingga Anda tidak dapat lagi masuk dengan alamat ini.',
+        'message_2'         => 'Jika Anda tidak melakukan perubahan ini, segera hubungi administrator Anda.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Anda menerima email ini karena Anda diundang untuk bergabung ke Akaunting.',
         'message_2'         => 'Jika Anda tidak ingin bergabung, tidak diperlukan tindakan lebih lanjut.',

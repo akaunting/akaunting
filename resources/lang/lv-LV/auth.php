@@ -77,6 +77,12 @@ return [
         'button'            => 'Atjaunot paroli',
     ],
 
+    'email_changed' => [
+        'subject'           => 'Jūsu konta e-pasta adrese ir mainīta',
+        'message_1'         => 'Jūsu konta e-pasta adrese ir mainīta, tāpēc ar šo adresi vairs nevarat pieteikties.',
+        'message_2'         => 'Ja šīs izmaiņas neveicāt jūs, nekavējoties sazinieties ar administratoru.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Jūs saņēmāt šo e-pasta ziņojumu, jo esat uzaicināts pievienoties Akaunting.',
         'message_2'         => 'Ja nevēlaties pievienoties, turpmāka darbība nav nepieciešama.',

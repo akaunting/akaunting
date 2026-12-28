@@ -77,6 +77,12 @@ return [
         'button'            => 'Återställ lösenordet',
     ],
 
+    'email_changed' => [
+        'subject'           => 'E-postadressen för ditt konto har ändrats',
+        'message_1'         => 'E-postadressen för ditt konto har ändrats, så du kan inte längre logga in med den här adressen.',
+        'message_2'         => 'Om du inte har gjort ändringen, kontakta din administratör omgående.',
+    ],
+
     'invitation' => [
         'message_1'         => 'Du får detta e-postmeddelande eftersom du är inbjuden att gå med i Akaunting.',
         'message_2'         => 'Om du inte vill gå med krävs inga ytterligare åtgärder.',
