@@ -2,8 +2,8 @@
 
 return [
 
-    'invoice_number'        => '訂單號碼',
-    'invoice_date'          => '訂單日期',
+    'invoice_number'        => '發票號碼',
+    'invoice_date'          => '發票日期',
     'invoice_amount'        => '發票金額',
     'total_price'           => '總價',
     'due_date'              => '到期日',
@@ -19,7 +19,7 @@ return [
     'tax_total'             => '稅額',
     'total'                 => '總計',
 
-    'item_name'             => '產品名稱 | 產品名稱',
+    'item_name'             => '產品名稱|產品名稱',
     'recurring_invoices'    => '定期發票|定期發票',
 
     'show_discount'         => ':discount% 折扣',
@@ -37,8 +37,8 @@ return [
     'mark_cancelled'        => '標記為已註銷',
     'download_pdf'          => '下載 PDF格式',
     'send_mail'             => '傳送電子郵件',
-    'all_invoices'          => '登錄以查看所有發票',
-    'create_invoice'        => '創建發票',
+    'all_invoices'          => '登入以查看所有發票',
+    'create_invoice'        => '建立發票',
     'send_invoice'          => '發出發票',
     'get_paid'              => '獲得報酬',
     'accept_payments'       => '接受線上付款',
@@ -56,7 +56,7 @@ return [
         'draft'             => '這是 <b>草稿</b> 發票, 在簽收後將反映在圖表上。',
 
         'status' => [
-            'created'       => '創建於 :date',
+            'created'       => '建立於 :date',
             'viewed'        => '已閲',
             'send' => [
                 'draft'     => '未發送',
