@@ -258,6 +258,141 @@ class SessionSecurityTest extends FeatureTestCase
         $this->assertTrue(password_verify('user-password', $user->fresh()->getAuthPassword()));
     }
 
+    public function testItShouldAskTheCurrentPasswordForANewEmailOfYourOwn()
+    {
+        $user = $this->createUser();
+
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'user-password'])
+            ->assertJson(['success' => true]);
+
+        app('url')->defaults(['company_id' => $this->company->id]);
+
+        $email = user_model_class()::factory()->raw()['email'];
+
+        $data = [
+            'name' => 'New Name',
+            'companies' => [$this->company->id],
+            'roles' => (string) $this->user->roles->first()->id,
+            'landing_page' => 'dashboard',
+        ];
+
+        $this->withExceptionHandling();
+
+        foreach ([[], ['current_password' => 'wrong-password']] as $password) {
+            $this->patchJson(route('profile.update', $user->id), $data + $password + ['email' => $email])
+                ->assertStatus(422)
+                ->assertJsonValidationErrors('current_password');
+        }
+
+        $this->assertSame($user->email, $user->fresh()->email);
+
+        // The rest of the profile does not ask for it, whatever the case of the same email
+        $this->patchJson(route('profile.update', $user->id), $data + ['email' => mb_strtoupper($user->email)])
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertSame('New Name', $user->fresh()->name);
+
+        $this->patchJson(route('profile.update', $user->id), $data + ['email' => $email, 'current_password' => 'user-password'])
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertSame($email, $user->fresh()->email);
+        $this->assertTrue(password_verify('user-password', $user->fresh()->getAuthPassword()));
+    }
+
+    public function testItShouldShowTheCurrentPasswordWhenTheEmailIsChanged()
+    {
+        $user = $this->createUser();
+
+        $user->update(['email' => "o'Brien@example.test"]);
+
+        $html = $this->loginAs($user, $this->company)
+            ->get(route('profile.edit', $user->id))
+            ->assertOk()
+            ->getContent();
+
+        preg_match_all('/v-if="([^"]*form\.email[^"]*)"/', $html, $matches);
+
+        $this->assertCount(1, $matches[1]);
+        $this->assertSame(
+            "show_password || (form.email && form.email.toLowerCase() != 'o\\u0027brien@example.test')",
+            html_entity_decode($matches[1][0], ENT_QUOTES)
+        );
+    }
+
+    public function testItShouldAskTheCurrentPasswordForANewEmailOnTheApi()
+    {
+        $user = $this->createUser();
+
+        $email = user_model_class()::factory()->raw()['email'];
+
+        $data = [
+            'name' => $user->name,
+            'email' => $email,
+            'companies' => [$this->company->id],
+            'roles' => (string) $this->user->roles->first()->id,
+            'landing_page' => 'dashboard',
+        ];
+
+        $this->withExceptionHandling()->withBasicAuth($user->email, 'user-password');
+
+        $url = route('api.users.update', $user->id) . '?company_id=' . $this->company->id;
+
+        $this->patchJson($url, $data)
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('current_password');
+
+        $this->assertSame($user->email, $user->fresh()->email);
+
+        $this->patchJson($url, $data + ['current_password' => 'user-password'])
+            ->assertOk();
+
+        $this->assertSame($email, $user->fresh()->email);
+    }
+
+    public function testItShouldAskTheCurrentPasswordForANewEmailOnThePortal()
+    {
+        Notification::fake();
+
+        $contact = $this->dispatch(new CreateContact(array_merge(Contact::factory()->customer()->enabled()->raw(), [
+            'create_user' => 'true',
+            'locale' => 'en-GB',
+            'password' => 'user-password',
+            'password_confirmation' => 'user-password',
+        ])));
+
+        $user = $contact->fresh('user')->user;
+
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'user-password'])
+            ->assertJson(['success' => true]);
+
+        app('url')->defaults(['company_id' => $this->company->id]);
+
+        $data = [
+            'name' => $contact->name,
+            'email' => user_model_class()::factory()->raw()['email'],
+        ];
+
+        // The form shows the current password when the email is changed
+        $this->get(route('portal.profile.edit', $user->id))
+            ->assertOk()
+            ->assertSee('form.email.toLowerCase()', false);
+
+        $this->withExceptionHandling()
+            ->patchJson(route('portal.profile.update', $user->id), $data)
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('current_password');
+
+        $this->assertSame($user->email, $user->fresh()->email);
+
+        $this->patchJson(route('portal.profile.update', $user->id), $data + ['current_password' => 'user-password'])
+            ->assertOk()
+            ->assertJson(['success' => true]);
+
+        $this->assertSame($data['email'], $user->fresh()->email);
+    }
+
     public function testItShouldRenewTheRememberCookieOfTheDeviceThePasswordIsChangedOn()
     {
         $user = $this->createUser();

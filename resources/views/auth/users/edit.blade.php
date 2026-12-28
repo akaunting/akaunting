@@ -30,7 +30,7 @@
                             @endif
 
                             @if (user()->id == $user->id)
-                            <x-form.group.password name="current_password" :label="trans('auth.password.current')" v-show="show_password" />
+                            <x-form.group.password name="current_password" :label="trans('auth.password.current')" v-show="show_password || (form.email && form.email.toLowerCase() != {{ Js::from(mb_strtolower($user->email)) }})" />
 
                             <x-form.group.password name="password_confirmation" :label="trans('auth.password.new_confirm')" v-show="show_password" />
                             @endif

@@ -38,7 +38,11 @@ class Profile extends FormRequest
         $change_password = $this->request->get('change_password') == true || $this->request->get('change_password') != null
             || $this->filled('password');
 
-        $current_password = $change_password ? 'required|current_password' : 'nullable';
+        // So does another email, as the reset link and the codes to sign in are sent to it
+        $change_email = is_string($this->input('email'))
+            && (mb_strtolower($this->input('email')) !== mb_strtolower((string) user()->email));
+
+        $current_password = ($change_password || $change_email) ? 'required|current_password' : 'nullable';
         $password = $change_password ? 'required|confirmed' : 'nullable';
 
         return [
