@@ -45,6 +45,26 @@ trait Users
     }
 
     /**
+     * Check if the logged in user can open the company
+     *
+     * @param  $id
+     *
+     * @return boolean
+     */
+    public function isEnabledUserCompany($id)
+    {
+        $user = user();
+
+        if (empty($user)) {
+            return false;
+        }
+
+        return $user->withoutEvents(function () use ($user, $id) {
+            return $user->companies()->enabled()->where('companies.id', $id)->exists();
+        });
+    }
+
+    /**
      * Check if the logged in user can manage the given user
      *
      * @param  $target
@@ -117,6 +137,83 @@ trait Users
         return $company;
     }
 
+    /**
+     * Get the company to open without asking: the only one of the active user or the default one
+     *
+     * @return null|\App\Models\Common\Company
+     */
+    public function getDefaultCompanyOfUser()
+    {
+        $user = user();
+
+        if (empty($user)) {
+            return null;
+        }
+
+        return $user->withoutEvents(function () use ($user) {
+            $companies = $user->companies()->enabled()->limit(2)->get();
+
+            if ($companies->count() < 2) {
+                return $companies->first();
+            }
+
+            if (empty($user->default_company_id)) {
+                return null;
+            }
+
+            return $user->companies()->enabled()->where('companies.id', $user->default_company_id)->first();
+        });
+    }
+
+    /**
+     * Get the companies the user can open on login, which only they choose.
+     *
+     * @param  $user
+     *
+     * @return array
+     */
+    public function getDefaultCompanies($user)
+    {
+        if ($user->id != user()->id) {
+            return [];
+        }
+
+        $companies = $user->companies()->enabled()->take(setting('default.select_limit'))->get();
+
+        if ($companies->count() < 2) {
+            return [];
+        }
+
+        if ($user->default_company_id && ! $companies->contains('id', $user->default_company_id)) {
+            $default_company = $user->companies()->enabled()->where('companies.id', $user->default_company_id)->first();
+
+            // Over the limit of the list, or not available to the user anymore
+            if ($default_company) {
+                $companies->push($default_company);
+            } else {
+                $user->default_company_id = null;
+            }
+        }
+
+        return $companies->sortBy('name')->pluck('name', 'id')->toArray();
+    }
+
+    /**
+     * Get the page that opens a company for the active user, or asks which one to open
+     *
+     * @return string
+     */
+    public function getCompanyPageOfUser()
+    {
+        $company = $this->getDefaultCompanyOfUser();
+
+        if (empty($company)) {
+            return route('auth.companies.index');
+        }
+
+        return route('companies.open', ['company_id' => $company->id]);
+    }
+
     public function getLandingPageOfUser()
     {
         $user = user();
@@ -125,17 +222,16 @@ trait Users
             return route('login');
         }
 
+        // The role and the landing page can be of the company, so it is opened first
+        if (empty(company_id())) {
+            return $this->getCompanyPageOfUser();
+        }
+
         $route_name = $user->isCustomer()
                     ? 'portal.dashboard'
                     : (Route::has($user->landing_page) ? $user->landing_page : 'dashboard');
 
-        $company_id = company_id() ?: $this->getFirstCompanyOfUser()?->id;
-
-        if (empty($company_id)) {
-            return route('login');
-        }
-
-        return route($route_name, ['company_id' => $company_id]);
+        return route($route_name, ['company_id' => company_id()]);
     }
 
     /**

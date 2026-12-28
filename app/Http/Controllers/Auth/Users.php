@@ -8,6 +8,7 @@ use App\Http\Requests\Auth\User as Request;
 use App\Jobs\Auth\CreateInvitation;
 use App\Jobs\Auth\CreateUser;
 use App\Jobs\Auth\DeleteUser;
+use App\Jobs\Auth\UpdateDefaultCompany;
 use App\Jobs\Auth\UpdateUser;
 use App\Traits\Cloud;
 use App\Traits\Uploads;
@@ -187,7 +188,9 @@ class Users extends Controller
 
         $route = (request()->route()->getName() == 'profile.edit') ? 'profile.update' : 'users.update';
 
-        return view('auth.users.edit', compact('user', 'companies', 'roles', 'landing_pages', 'roles_url', 'route'));
+        $default_companies = user()->getDefaultCompanies($user);
+
+        return view('auth.users.edit', compact('user', 'companies', 'default_companies', 'roles', 'landing_pages', 'roles_url', 'route'));
     }
 
     /**
@@ -207,6 +210,10 @@ class Users extends Controller
         }
 
         $response = $this->ajaxDispatch(new UpdateUser($user, $request));
+
+        if ($response['success'] && ($user->id == user()->id) && $request->has('default_company_id')) {
+            $response = $this->ajaxDispatch(new UpdateDefaultCompany($user, $request));
+        }
 
         if ($response['success']) {
             $response['redirect'] = user()->can('read-auth-users') ? route('users.show', $user->id) : route('users.edit', $user->id);

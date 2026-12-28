@@ -67,6 +67,10 @@
                         <x-form.group.select name="landing_page" label="{{ trans('auth.landing_page') }}" :options="$landing_pages" dynamicOptions="landing_pages" force-dynamic-option-value />
 
                         <x-form.group.locale />
+
+                        @if (! empty($default_companies))
+                            <x-form.group.select name="default_company_id" label="{{ trans('auth.companies.default_company') }}" :options="$default_companies" placeholder="{{ trans('auth.companies.ask') }}" not-required />
+                        @endif
                     </x-slot>
                 </x-form.section>
 

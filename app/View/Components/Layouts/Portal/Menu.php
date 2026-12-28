@@ -24,7 +24,8 @@ class Menu extends Component
     public function getCompanies()
     {
         if ($user = user()) {
-            $companies = $user->companies()->enabled()->limit(10)->get()->sortBy('name');
+            // With more than one, the menu goes to the page that lists all of them
+            $companies = $user->companies()->enabled()->limit(2)->get()->sortBy('name');
         } else {
             $companies = [];
         }

@@ -80,6 +80,14 @@ class Kernel extends HttpKernel
             'read.only',
         ],
 
+        // The pages of a logged in user before a company is opened
+        'user' => [
+            'web',
+            'auth',
+            'auth.disabled',
+            'read.only',
+        ],
+
         'admin' => [
             'web',
             'auth',

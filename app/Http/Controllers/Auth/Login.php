@@ -7,7 +7,6 @@ use App\Http\Requests\Auth\Login as Request;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
 class Login extends Controller
@@ -74,12 +73,12 @@ class Login extends Controller
             return $this->respondLoginFailed();
         }
 
-        $company = $user->withoutEvents(function () use ($user) {
-            return $user->companies()->enabled()->first();
+        $has_company = $user->withoutEvents(function () use ($user) {
+            return $user->companies()->enabled()->exists();
         });
 
         // Logout if no company assigned
-        if (! $company) {
+        if (! $has_company) {
             $this->logout();
 
             // Security (CWE-204): do not expose "no company" message to the
@@ -95,9 +94,9 @@ class Login extends Controller
         if ($user->isCustomer()) {
             $path = session('url.intended', '');
 
-            // Path must start with company id and 'portal' prefix
-            if (!Str::startsWith($path, $company->id . '/portal')) {
-                $path = route('portal.dashboard', ['company_id' => $company->id]);
+            // Path must be in the portal of a company of the user
+            if (! $this->isPortalPathOfUser($path)) {
+                $path = $user->getCompanyPageOfUser();
             }
 
             return response()->json([
@@ -110,16 +109,9 @@ class Login extends Controller
             ]);
         }
 
-        $route_name = $user->landing_page;
-
-        // Module routes are not registered on this guest request, and the landing page
-        // can point to a module, so the always available dashboard is used as a fallback.
-        if (! Route::has($route_name)) {
-            $route_name = 'dashboard';
-        }
-
-        // Redirect to landing page if is user
-        $url = route($route_name, ['company_id' => $company->id]);
+        // Redirect to the only or default company, which opens the landing page, or to the
+        // page that asks for the company
+        $url = $user->getCompanyPageOfUser();
 
         return response()->json([
             'status' => null,
@@ -129,6 +121,24 @@ class Login extends Controller
             'data' => null,
             'redirect' => redirect()->intended($url)->getTargetUrl(),
         ]);
+    }
+
+    /**
+     * Check if the url is in the portal of a company the logged in user can open.
+     */
+    protected function isPortalPathOfUser(string $url): bool
+    {
+        $user = user();
+
+        $company_ids = $user->withoutEvents(function () use ($user) {
+            return $user->companies()->enabled()->pluck('companies.id');
+        });
+
+        return $company_ids->contains(function ($company_id) use ($url) {
+            $portal = route('portal.dashboard', ['company_id' => $company_id]);
+
+            return $url === $portal || Str::startsWith($url, [$portal . '/', $portal . '?']);
+        });
     }
 
     /**

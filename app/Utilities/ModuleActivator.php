@@ -176,4 +176,50 @@ class ModuleActivator implements ActivatorInterface
 
         app()->register(\Akaunting\Module\Providers\Bootstrap::class, true);
     }
+
+    /**
+     * Register the modules that are about the user and not the company, such as two factor, also on
+     * the pages without a company and in the companies they are not installed in.
+     *
+     * They are only registered: is() still tells if they are enabled for the company.
+     */
+    public function registerUserBased(): void
+    {
+        foreach ($this->getUserBased() as $module) {
+            // Already registered with the other modules of the company
+            if ($this->is($module, true)) {
+                continue;
+            }
+
+            $module->register();
+            $module->boot();
+        }
+    }
+
+    /**
+     * Get the modules with "user_based" in their module.json that are enabled for any company.
+     */
+    public function getUserBased(): array
+    {
+        $modules = array_filter(module()->all(), fn ($module) => $module->get('user_based', false));
+
+        if (empty($modules)) {
+            return [];
+        }
+
+        $enabled = Model::allCompanies()->enabled()->whereIn('alias', array_keys($modules))->distinct()->pluck('alias')->toArray();
+
+        // Only the cached ones: they are requested with the api key of a company, and there may not be one here
+        $subscriptions = (array) $this->cache->get('apps.subscriptions', []);
+
+        return array_filter($modules, function ($alias) use ($enabled, $subscriptions) {
+            if (! in_array($alias, $enabled)) {
+                return false;
+            }
+
+            $subscription = $subscriptions[$alias] ?? null;
+
+            return ! is_object($subscription) || $subscription->status;
+        }, ARRAY_FILTER_USE_KEY);
+    }
 }

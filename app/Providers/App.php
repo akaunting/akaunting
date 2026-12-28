@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Traits\Modules;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Schema;
@@ -10,6 +11,8 @@ use Laravel\Sanctum\Sanctum;
 
 class App extends Provider
 {
+    use Modules;
+
     /**
      * Register any application services.
      *
@@ -51,6 +54,11 @@ class App extends Provider
                 report("Attempted to lazy load [{$relation}] on model [{$class}].");
             }
         });
+
+        // The console registers all the modules
+        if (config('app.installed') && ! $this->app->runningInConsole()) {
+            $this->registerUserBasedModules();
+        }
 
         $this->reportUnsafeUploadProgress();
     }

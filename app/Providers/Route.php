@@ -126,6 +126,8 @@ class Route extends Provider
 
         $this->mapApiRoutes();
 
+        $this->mapAuthRoutes();
+
         $this->mapCommonRoutes();
 
         $this->mapGuestRoutes();
@@ -172,6 +174,21 @@ class Route extends Provider
             ->middleware(config('api.middleware'))
             ->namespace($this->namespace . '\Api')
             ->group(base_path('routes/api.php'));
+    }
+
+    /**
+     * Define the "auth" routes for the application.
+     *
+     * These routes all receive session state, CSRF protection, etc.
+     * They are for the logged in users, but outside of a company.
+     *
+     * @return void
+     */
+    protected function mapAuthRoutes()
+    {
+        Facade::middleware('user')
+            ->namespace($this->namespace)
+            ->group(base_path('routes/auth.php'));
     }
 
     /**

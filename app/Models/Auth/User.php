@@ -41,11 +41,12 @@ class User extends Authenticatable implements HasLocalePreference
      * @var array
      */
     protected $casts = [
-        'enabled'           => 'boolean',
-        'last_logged_in_at' => 'datetime',
-        'created_at'        => 'datetime',
-        'updated_at'        => 'datetime',
-        'deleted_at'        => 'datetime',
+        'enabled'               => 'boolean',
+        'default_company_id'    => 'integer',
+        'last_logged_in_at'     => 'datetime',
+        'created_at'            => 'datetime',
+        'updated_at'            => 'datetime',
+        'deleted_at'            => 'datetime',
     ];
 
     /**

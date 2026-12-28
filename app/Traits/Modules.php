@@ -671,4 +671,16 @@ trait Modules
     {
         app(\Akaunting\Module\Contracts\ActivatorInterface::class)->register();
     }
+
+    public function registerUserBasedModules(): void
+    {
+        $activator = app(\Akaunting\Module\Contracts\ActivatorInterface::class);
+
+        // The activator can be replaced in the config
+        if (! method_exists($activator, 'registerUserBased')) {
+            return;
+        }
+
+        $activator->registerUserBased();
+    }
 }

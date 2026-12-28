@@ -109,11 +109,6 @@ class Reset extends Controller
             ]);
         }
 
-        // Redirect to portal if is customer
-        if ($user->isCustomer()) {
-            $this->redirectTo = route('portal.dashboard', ['company_id' => $company->id]);
-        }
-
         return response()->json([
             'status' => null,
             'success' => true,

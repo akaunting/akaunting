@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Common;
 use Akaunting\Money\Currency as MoneyCurrency;
 use App\Abstracts\Http\Controller;
 use App\Http\Requests\Common\Company as Request;
+use App\Jobs\Auth\UpdateLastOpenedCompany;
 use App\Jobs\Common\CreateCompany;
 use App\Jobs\Common\DeleteCompany;
 use App\Jobs\Common\UpdateCompany;
@@ -229,6 +230,9 @@ class Companies extends Controller
             $old_company_id = company_id();
 
             $company->makeCurrent();
+
+            // With ajaxDispatch, so the company opens even if this can not be saved
+            $this->ajaxDispatch(new UpdateLastOpenedCompany(user(), ['company_id' => $company->id]));
 
             session(['dashboard_id' => user()->dashboards()->enabled()->pluck('id')->first()]);
 
