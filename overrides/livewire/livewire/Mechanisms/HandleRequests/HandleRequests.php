@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Livewire\Features\SupportScriptsAndAssets\SupportScriptsAndAssets;
 
 use Livewire\Mechanisms\Mechanism;
+use function Livewire\after;
 use function Livewire\trigger;
 
 class HandleRequests extends Mechanism
@@ -19,6 +20,18 @@ class HandleRequests extends Mechanism
         });
 
         $this->skipRequestPayloadTamperingMiddleware();
+
+        // @akaunting change start
+        // Livewire only accepts the updates sent to the uri in the snapshot, which it compares without
+        // the domain and the folder of the installation, but getUpdateUri() returns it with them
+        after('dehydrate', function ($component, $context) {
+            if ($this->isLivewireRoute() || ! isset($context->memo['update'])) {
+                return;
+            }
+
+            $context->addMemo('update', app('url')->toRoute($this->getUpdateRoute(), [], false));
+        });
+        // @akaunting change end
     }
 
     function getUpdateUri()
@@ -30,6 +43,11 @@ class HandleRequests extends Mechanism
         // @akaunting change start
         return (string) route($this->updateRoute->getName());
         // @akaunting change end
+    }
+
+    function getUpdateRoute()
+    {
+        return $this->updateRoute;
     }
 
     function skipRequestPayloadTamperingMiddleware()
