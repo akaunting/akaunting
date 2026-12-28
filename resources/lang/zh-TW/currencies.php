@@ -14,6 +14,14 @@ return [
         'position'          => '符號位置',
         'before'            => '金額前方',
         'after'             => '金額後方',
-    ]
+    ],
+
+    'form_description' => [
+        'general'           => '預設貨幣用於控制面板和報表。對於其他貨幣，較弱貨幣的匯率必須低於 1，較強貨幣的匯率必須高於 1。',
+    ],
+
+    'no_currency'           => '無貨幣',
+    'create_currency'       => '建立新貨幣，之後可隨時在設定中編輯。',
+    'new_currency'          => '新貨幣',
 
 ];

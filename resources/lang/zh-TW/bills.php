@@ -4,6 +4,7 @@ return [
 
     'bill_number'           => '帳單編號',
     'bill_date'             => '帳單日期',
+    'bill_amount'           => '帳單金額',
     'total_price'           => '總價',
     'due_date'              => '到期日',
     'order_number'          => '訂單編號',
@@ -18,11 +19,13 @@ return [
     'total'                 => '總計',
 
     'item_name'             => '產品名稱 | 產品名稱',
+    'recurring_bills'       => '定期帳單|定期帳單',
 
     'show_discount'         => ':discount% 折扣',
     'add_discount'          => '新增折扣',
     'discount_desc'         => '小計',
 
+    'payment_made'          => '已付款',
     'payment_due'           => '付款到期日',
     'amount_due'            => '到期金額',
     'paid'                  => '已付款',
@@ -37,6 +40,10 @@ return [
     'create_bill'           => '創建帳單',
     'receive_bill'          => '接收帳單',
     'make_payment'          => '取消付款',
+
+    'form_description' => [
+        'billing'           => '帳單明細會顯示在您的帳單上。帳單日期用於控制面板和報表。請選擇您預計付款的日期作為到期日。',
+    ],
 
     'messages' => [
         'draft'             => '這是 <b>草稿</b> 帳單, 在簽收後將反映在圖表上。',

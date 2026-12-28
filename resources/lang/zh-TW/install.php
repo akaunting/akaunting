@@ -21,7 +21,8 @@ return [
         'disabled'          => ':feature 必須關閉！',
         'extension'         => '必須安裝並載入 :extension ！',
         'directory'         => ':directory 必須可寫入！',
-        'executable'        => 'PHP CLI 可執行文件未定義/無法運行，或者其版本不是或高於：php_version！ 請向您的託管公司要求正確設置 PHP_BINARY 或 PHP_PATH 的環境參數。',
+        'executable'        => 'PHP CLI 可執行檔未定義／無法運作，或其版本低於 :php_version！請向您的託管公司要求正確設定 PHP_BINARY 或 PHP_PATH 環境變數。',
+        'npm'               => '<b>缺少 JavaScript 檔案！</b> <br><br><span>您應執行 <em class="underline">npm install</em> 和 <em class="underline">npm run dev</em> 指令。</span>',
     ],
 
     'database' => [
@@ -43,4 +44,8 @@ return [
         'connection'        => '錯誤：無法連線到資料庫！請確認所提供的資訊正確無誤。',
     ],
 
+    'update' => [
+        'core'              => 'Akaunting 有新版本可用！請<a href=":url">更新您的安裝。</a>',
+        'module'            => ':module 有新版本可用！請<a href=":url">更新您的安裝。</a>',
+    ],
 ];
