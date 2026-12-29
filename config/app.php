@@ -101,6 +101,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Asset Prefix
+    |--------------------------------------------------------------------------
+    |
+    | The folder asset_url() puts before the files of the core. Keep "public"
+    | when the web root is the folder of the application, as on shared hosts.
+    | Leave it empty when it is the public folder, as on Laravel Cloud.
+    |
+    */
+
+    'asset_prefix' => env('ASSET_PREFIX', 'public'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

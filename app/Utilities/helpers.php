@@ -6,6 +6,7 @@ use App\Traits\DateTime;
 use App\Traits\Sources;
 use App\Traits\Modules;
 use App\Traits\SearchString;
+use App\Utilities\AssetResolver;
 use App\Utilities\Date;
 use App\Utilities\Widgets;
 use Illuminate\Http\Request;
@@ -691,5 +692,25 @@ if (! function_exists('signed_route')) {
         }
 
         return URL::signedRoute($name, $parameters, null, $absolute);
+    }
+}
+
+if (! function_exists('asset_url')) {
+    /**
+     * The address of a static file of the core, like asset_url('img/user.svg').
+     */
+    function asset_url(string $path): string
+    {
+        return AssetResolver::asset($path);
+    }
+}
+
+if (! function_exists('module_asset')) {
+    /**
+     * The address of a static file of a module, like module_asset('inventory', 'js/items.min.js').
+     */
+    function module_asset(string $module, string $path): string
+    {
+        return AssetResolver::module($module, $path);
     }
 }

@@ -10,6 +10,6 @@
 
 @stack('body_scripts')
 
-<script type="text/javascript" src="{{ asset('vendor/livewire/livewire/dist/livewire.min.js') }}" defer></script>
+<script type="text/javascript" src="{{ asset('vendor/livewire/livewire/dist/livewire.min.js?v=' . version('short')) }}" defer></script>
 
 @stack('scripts_end')
