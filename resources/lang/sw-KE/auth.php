@@ -12,6 +12,7 @@ return [
         'current'             => 'Ya sasa',
         'wizard'              => 'Usanidi haujakamilika',
         'wizard_unfinished'   => 'Usanidi wa :company haujakamilika. Tafadhali mwombe msimamizi wako aukamilishe.',
+        'no_contact'          => 'Wewe bado si mteja wa :company. Tafadhali wasiliana na kampuni.',
         'back'                => 'Rudi kwa :company',
         'switch'              => 'Chagua kampuni nyingine',
         'default'             => 'Chaguomsingi',

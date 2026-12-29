@@ -53,6 +53,7 @@ return [
         'current'             => 'Current',
         'wizard'              => 'Setup not finished',
         'wizard_unfinished'   => 'The setup of :company is not finished. Please, ask your administrator to complete it.',
+        'no_contact'          => 'You are not a customer of :company yet. Please, contact the company.',
         'back'                => 'Back to :company',
         'switch'              => 'Choose another company',
         'default'             => 'Default',

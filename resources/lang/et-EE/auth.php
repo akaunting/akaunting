@@ -38,6 +38,7 @@ return [
         'current'             => 'Praegune',
         'wizard'              => 'Seadistamine on lõpetamata',
         'wizard_unfinished'   => 'Ettevõtte :company seadistamine on lõpetamata. Palun paluge administraatoril see lõpetada.',
+        'no_contact'          => 'Te ei ole veel ettevõtte :company klient. Palun võtke ettevõttega ühendust.',
         'back'                => 'Tagasi: :company',
         'switch'              => 'Vali teine ettevõte',
         'default'             => 'Vaikimisi',

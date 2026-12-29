@@ -53,6 +53,7 @@ return [
         'current'             => 'Saat ini',
         'wizard'              => 'Penyiapan belum selesai',
         'wizard_unfinished'   => 'Penyiapan :company belum selesai. Silakan minta administrator Anda untuk menyelesaikannya.',
+        'no_contact'          => 'Anda belum menjadi pelanggan :company. Silakan hubungi perusahaan tersebut.',
         'back'                => 'Kembali ke :company',
         'switch'              => 'Pilih perusahaan lain',
         'default'             => 'Bawaan',

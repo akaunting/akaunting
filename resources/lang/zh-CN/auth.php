@@ -53,6 +53,7 @@ return [
         'current'             => '当前',
         'wizard'              => '设置未完成',
         'wizard_unfinished'   => ':company 的设置未完成。请联系您的管理员完成设置。',
+        'no_contact'          => '您还不是 :company 的客户。请联系该公司。',
         'back'                => '返回 :company',
         'switch'              => '选择其他公司',
         'default'             => '默认',

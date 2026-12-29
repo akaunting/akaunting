@@ -36,6 +36,7 @@ return [
         'current'             => 'Hiện tại',
         'wizard'              => 'Chưa hoàn tất thiết lập',
         'wizard_unfinished'   => 'Việc thiết lập :company chưa hoàn tất. Vui lòng yêu cầu quản trị viên của bạn hoàn tất.',
+        'no_contact'          => 'Bạn chưa phải là khách hàng của :company. Vui lòng liên hệ với công ty.',
         'back'                => 'Quay lại :company',
         'switch'              => 'Chọn công ty khác',
         'default'             => 'Mặc định',

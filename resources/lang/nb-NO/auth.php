@@ -38,6 +38,7 @@ return [
         'current'             => 'Gjeldende',
         'wizard'              => 'Oppsett ikke fullført',
         'wizard_unfinished'   => 'Oppsettet av :company er ikke fullført. Vennligst be administratoren din om å fullføre det.',
+        'no_contact'          => 'Du er ikke kunde hos :company ennå. Vennligst kontakt foretaket.',
         'back'                => 'Tilbake til :company',
         'switch'              => 'Velg et annet foretak',
         'default'             => 'Standard',

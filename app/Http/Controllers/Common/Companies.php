@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Common;
 use Akaunting\Money\Currency as MoneyCurrency;
 use App\Abstracts\Http\Controller;
 use App\Http\Requests\Common\Company as Request;
-use App\Jobs\Auth\UpdateLastOpenedCompany;
 use App\Jobs\Common\CreateCompany;
 use App\Jobs\Common\DeleteCompany;
 use App\Jobs\Common\UpdateCompany;
@@ -226,25 +225,7 @@ class Companies extends Controller
      */
     public function switch(Company $company)
     {
-        if ($this->isUserCompany($company->id)) {
-            $old_company_id = company_id();
-
-            $company->makeCurrent();
-
-            // With ajaxDispatch, so the company opens even if this can not be saved
-            $this->ajaxDispatch(new UpdateLastOpenedCompany(user(), ['company_id' => $company->id]));
-
-            session(['dashboard_id' => user()->dashboards()->enabled()->pluck('id')->first()]);
-
-            event(new \App\Events\Common\CompanySwitched($company, $old_company_id));
-
-            // Check wizard
-            if (! setting('wizard.completed', false)) {
-                return redirect()->route('wizard.edit', ['company_id' => $company->id]);
-            }
-        }
-
-        return redirect()->route('dashboard', ['company_id' => $company->id]);
+        return redirect()->route('companies.open', ['company_id' => $company->id, 'from' => company_id()]);
     }
 
     public function autocomplete()

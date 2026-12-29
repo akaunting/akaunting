@@ -53,6 +53,7 @@ return [
         'current'             => 'Huidig',
         'wizard'              => 'Installatie niet voltooid',
         'wizard_unfinished'   => 'De installatie van :company is niet voltooid. Vraag alstublieft uw beheerder om deze te voltooien.',
+        'no_contact'          => 'U bent nog geen klant van :company. Neem alstublieft contact op met het bedrijf.',
         'back'                => 'Terug naar :company',
         'switch'              => 'Een ander bedrijf kiezen',
         'default'             => 'Standaard',

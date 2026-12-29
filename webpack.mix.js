@@ -34,6 +34,7 @@ mix
 
     // Auth
     .js('resources/assets/js/views/auth/common.js', 'public/js/auth/common.min.js')
+    .js('resources/assets/js/views/auth/companies.js', 'public/js/auth/companies.min.js')
     .js('resources/assets/js/views/auth/users.js', 'public/js/auth/users.min.js')
 
     // Banking

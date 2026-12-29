@@ -38,6 +38,7 @@ return [
         'current'             => 'Trenutno',
         'wizard'              => 'Podešavanje nije završeno',
         'wizard_unfinished'   => 'Podešavanje preduzeća :company nije završeno. Molim vas, zamolite administratora da ga završi.',
+        'no_contact'          => 'Još niste kupac preduzeća :company. Molim vas, obratite se preduzeću.',
         'back'                => 'Nazad na :company',
         'switch'              => 'Izaberi drugo preduzeće',
         'default'             => 'Podrazumevano',

@@ -53,6 +53,7 @@ return [
         'current'             => 'Nykyinen',
         'wizard'              => 'Käyttöönotto kesken',
         'wizard_unfinished'   => 'Yrityksen :company käyttöönotto on kesken. Pyydä järjestelmänvalvojaa viimeistelemään se.',
+        'no_contact'          => 'Et ole vielä yrityksen :company asiakas. Ota yhteyttä yritykseen.',
         'back'                => 'Takaisin: :company',
         'switch'              => 'Valitse toinen yritys',
         'default'             => 'Oletus',

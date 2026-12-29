@@ -51,9 +51,16 @@ class CompaniesTest extends FeatureTestCase
 
         $company = $this->createCompany($request);
 
+        $url = route('companies.open', ['company_id' => $company->id, 'from' => company_id()]);
+
         $this->loginAs()
             ->get(route('companies.switch', $company->id))
-            ->assertStatus(302);
+            ->assertRedirect($url);
+
+        // The next request has no company yet
+        Company::forgetCurrent();
+
+        $this->get($url)->assertStatus(302);
 
         $this->assertEquals($company->id, company_id());
     }

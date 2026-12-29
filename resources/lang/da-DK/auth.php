@@ -53,6 +53,7 @@ return [
         'current'             => 'Nuværende',
         'wizard'              => 'Opsætning ikke afsluttet',
         'wizard_unfinished'   => 'Opsætningen af :company er ikke afsluttet. Bed venligst din administrator om at afslutte den.',
+        'no_contact'          => 'Du er endnu ikke kunde hos :company. Kontakt venligst virksomheden.',
         'back'                => 'Tilbage til :company',
         'switch'              => 'Vælg en anden enhed',
         'default'             => 'Standard',

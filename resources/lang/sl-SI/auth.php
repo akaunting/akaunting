@@ -54,6 +54,7 @@ Napaka: ni mogoče preklicati podjetja! Podjetju :company mora biti dodeljen vsa
         'current'             => 'Trenutno',
         'wizard'              => 'Nastavitev ni dokončana',
         'wizard_unfinished'   => 'Nastavitev podjetja :company ni dokončana. Prosimo, prosite skrbnika, naj jo dokonča.',
+        'no_contact'          => 'Niste še stranka podjetja :company. Prosimo, obrnite se na podjetje.',
         'back'                => 'Nazaj na :company',
         'switch'              => 'Izberi drugo podjetje',
         'default'             => 'Privzeto',

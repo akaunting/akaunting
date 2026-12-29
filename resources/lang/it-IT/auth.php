@@ -53,6 +53,7 @@ return [
         'current'             => 'Attuale',
         'wizard'              => 'Configurazione non completata',
         'wizard_unfinished'   => 'La configurazione di :company non è completata. Per favore, chiedi al tuo amministratore di completarla.',
+        'no_contact'          => 'Non sei ancora un cliente di :company. Per favore, contatta l\'azienda.',
         'back'                => 'Torna a :company',
         'switch'              => 'Scegli un\'altra azienda',
         'default'             => 'Predefinita',

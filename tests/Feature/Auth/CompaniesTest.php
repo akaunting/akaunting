@@ -131,6 +131,31 @@ class CompaniesTest extends FeatureTestCase
         });
     }
 
+    public function testItShouldSwitchFromTheListOfTheCompaniesInTheSameWay()
+    {
+        $user = $this->createUser();
+        $user->update(['landing_page' => 'invoices.index']);
+
+        $company = $this->createCompany($user, 'Second Company');
+        $foreign = $this->createCompany(null, 'Foreign Company');
+
+        $url = route('companies.open', ['company_id' => $company->id, 'from' => $this->company->id]);
+
+        $this->visit($user, route('companies.switch', ['company_id' => $this->company->id, 'company' => $company->id]))
+            ->assertRedirect($url);
+
+        $this->visit($user, $url)->assertRedirect(route('invoices.index', ['company_id' => $company->id]));
+
+        $this->assertNotNull($this->getLastOpenedAt($user, $company));
+
+        // Only the companies of the user are opened
+        $response = $this->visit($user, route('companies.switch', ['company_id' => $this->company->id, 'company' => $foreign->id]));
+
+        $this->withExceptionHandling()
+            ->visit($user, $response->headers->get('Location'))
+            ->assertRedirect(route('login'));
+    }
+
     public function testItShouldShowTheLastOpenedCompanyOnTop()
     {
         $user = $this->createUser();
@@ -182,8 +207,7 @@ class CompaniesTest extends FeatureTestCase
 
         $other->companies()->attach($company->id);
 
-        // The list of the companies opens them with another route
-        $this->visit($user, route('companies.switch', ['company_id' => $this->company->id, 'company' => $company->id]))->assertRedirect();
+        $this->visit($user, route('companies.open', ['company_id' => $company->id]))->assertRedirect();
 
         $this->assertNotNull($this->getLastOpenedAt($user, $company));
         $this->assertNull($this->getLastOpenedAt($user, $this->company));
@@ -429,6 +453,44 @@ class CompaniesTest extends FeatureTestCase
         $this->assertNull($other->fresh()->default_company_id);
     }
 
+    public function testItShouldNotSaveTheProfileWithACompanyTheUserCanNotOpen()
+    {
+        $user = $this->createUser();
+        $company = $this->createCompany($user, 'Second Company');
+        $foreign = $this->createCompany(null, 'Foreign Company');
+        $disabled = $this->createCompany($user, 'Closed Company', ['enabled' => 0]);
+
+        $this->withExceptionHandling();
+
+        $update = function ($values) use ($user) {
+            Company::forgetCurrent();
+
+            return $this->actingAs($user->fresh())->patchJson(route('profile.update', ['company_id' => $this->company->id, $user->id]), array_merge([
+                'name' => 'Another Name',
+                'email' => $user->email,
+                'companies' => $user->companies()->pluck('companies.id')->all(),
+                'roles' => (string) $this->user->roles->first()->id,
+                'landing_page' => 'dashboard',
+            ], $values));
+        };
+
+        foreach ([$foreign->id, $disabled->id, 'text', [$company->id]] as $company_id) {
+            $update(['default_company_id' => $company_id])->assertJsonValidationErrorFor('default_company_id');
+        }
+
+        // Nor the one they leave with the same form
+        $update(['default_company_id' => $company->id, 'companies' => [$this->company->id]])
+            ->assertJsonValidationErrorFor('default_company_id');
+
+        $this->assertSame($user->name, $user->fresh()->name);
+        $this->assertNull($user->fresh()->default_company_id);
+
+        $update(['default_company_id' => $company->id])->assertOk()->assertJson(['success' => true]);
+
+        $this->assertSame('Another Name', $user->fresh()->name);
+        $this->assertSame($company->id, $user->fresh()->default_company_id);
+    }
+
     public function testItShouldAskThePortalCustomersToo()
     {
         $user = $this->createCustomer();
@@ -439,6 +501,7 @@ class CompaniesTest extends FeatureTestCase
             ->assertRedirect(route('portal.dashboard', ['company_id' => $this->company->id]));
 
         $company = $this->createCompany($user, 'Second Company');
+        $this->createContact($user, $company);
 
         $this->login($user)->assertJson(['redirect' => route('auth.companies.index')]);
 
@@ -453,6 +516,41 @@ class CompaniesTest extends FeatureTestCase
 
         $this->visit($user, route('companies.open', ['company_id' => $company->id, 'from' => $this->company->id]))
             ->assertRedirect(route('portal.dashboard', ['company_id' => $company->id]));
+    }
+
+    public function testItShouldNotOpenThePortalOfACompanyTheUserIsNotACustomerOf()
+    {
+        $user = $this->createCustomer();
+        $company = $this->createCompany($user, 'Second Company');
+        $message = trans('auth.companies.no_contact', ['company' => 'Second Company']);
+
+        $url = route('companies.open', ['company_id' => $company->id, 'from' => $this->company->id]);
+
+        // The portal would redirect to itself
+        $this->visit($user, $url)->assertRedirect(route('auth.companies.index', ['from' => $this->company->id]));
+
+        $this->visit($user, route('auth.companies.index', ['from' => $this->company->id]))->assertOk()->assertSee($message);
+        $this->visit($user, route('auth.companies.index'))->assertOk()->assertDontSee($message);
+
+        $this->assertNull($this->getLastOpenedAt($user, $company));
+
+        // With only this company the page stays open too, also from a link to the portal
+        $user->companies()->detach($this->company->id);
+
+        $this->visit($user, route('portal.dashboard', ['company_id' => $company->id]))
+            ->assertRedirect(route('companies.open', ['company_id' => $company->id]));
+
+        $this->visit($user, route('companies.open', ['company_id' => $company->id]))
+            ->assertRedirect(route('auth.companies.index'));
+
+        $this->visit($user, route('auth.companies.index'))->assertOk()->assertSee($message);
+
+        $this->createContact($user, $company);
+
+        $this->visit($user, route('companies.open', ['company_id' => $company->id]))
+            ->assertRedirect(route('portal.dashboard', ['company_id' => $company->id]));
+
+        $this->visit($user, route('portal.dashboard', ['company_id' => $company->id]))->assertOk();
     }
 
     public function testItShouldGoOnToThePortalLinkOpenedBeforeLogin()
@@ -666,6 +764,19 @@ class CompaniesTest extends FeatureTestCase
         ])));
 
         return $contact->fresh('user')->user;
+    }
+
+    protected function createContact($user, $company): Contact
+    {
+        return Contact::create([
+            'company_id' => $company->id,
+            'user_id' => $user->id,
+            'type' => 'customer',
+            'name' => $user->name,
+            'email' => $user->email,
+            'currency_code' => 'GBP',
+            'enabled' => 1,
+        ]);
     }
 
     /**

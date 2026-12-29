@@ -38,6 +38,7 @@ return [
         'current'             => '現在',
         'wizard'              => 'セットアップ未完了',
         'wizard_unfinished'   => ':company のセットアップが完了していません。管理者に完了を依頼してください。',
+        'no_contact'          => ':company のお客様としてまだ登録されていません。会社にお問い合わせください。',
         'back'                => ':company に戻る',
         'switch'              => '別の会社を選択',
         'default'             => 'デフォルト',

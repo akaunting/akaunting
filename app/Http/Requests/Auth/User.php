@@ -4,6 +4,7 @@ namespace App\Http\Requests\Auth;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class User extends FormRequest
 {
@@ -72,18 +73,24 @@ class User extends FormRequest
         $change_email = ! empty($id) && ((int) $id === (int) user()?->id) && is_string($this->input('email'))
             && (mb_strtolower($this->input('email')) !== mb_strtolower((string) user()->email));
 
+        // The default company is only your own, and one of the companies you stay in
+        $default_company = (! empty($id) && ((int) $id === (int) user()?->id))
+            ? ['nullable', 'integer', Rule::in($this->getDefaultCompanyIds())]
+            : 'nullable';
+
         $current_password = ($change_password || $change_email) ? 'required|current_password' : 'nullable';
         $password = $change_password ? 'required|confirmed' : 'nullable';
 
         return [
-            'name'              => 'required|string|max:255',
-            'email'             => $email,
-            'current_password'  => $current_password,
-            'password'          => $password,
-            'companies'         => $companies,
-            'roles'             => $roles,
-            'picture'           => $picture,
-            'landing_page'      => 'required|string',
+            'name'                  => 'required|string|max:255',
+            'email'                 => $email,
+            'current_password'      => $current_password,
+            'password'              => $password,
+            'companies'             => $companies,
+            'default_company_id'    => $default_company,
+            'roles'                 => $roles,
+            'picture'               => $picture,
+            'landing_page'          => 'required|string',
         ];
     }
 
@@ -96,7 +103,26 @@ class User extends FormRequest
         ]);
 
         return [
-            'picture.dimensions' => $picture_dimensions,
+            'picture.dimensions'    => $picture_dimensions,
+            'default_company_id.in' => trans('validation.in', ['attribute' => Str::lower(trans('auth.companies.default_company'))]),
         ];
+    }
+
+    /**
+     * Get the companies the logged in user can choose as the default one with this request.
+     */
+    protected function getDefaultCompanyIds(): array
+    {
+        $user = user();
+
+        $company_ids = $user->withoutEvents(function () use ($user) {
+            return $user->companies()->enabled()->pluck('companies.id')->toArray();
+        });
+
+        if ($this->filled('companies')) {
+            $company_ids = array_intersect($company_ids, (array) $this->input('companies'));
+        }
+
+        return $company_ids;
     }
 }

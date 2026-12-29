@@ -38,6 +38,7 @@ return [
         'current'             => 'Núverandi',
         'wizard'              => 'Uppsetningu ekki lokið',
         'wizard_unfinished'   => 'Uppsetningu :company er ekki lokið. Vinsamlega biddu kerfisstjórann þinn um að ljúka henni.',
+        'no_contact'          => 'Þú ert ekki enn viðskiptavinur hjá :company. Vinsamlega hafðu samband við fyrirtækið.',
         'back'                => 'Til baka: :company',
         'switch'              => 'Velja annað fyrirtæki',
         'default'             => 'Sjálfgefið',

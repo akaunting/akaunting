@@ -53,6 +53,7 @@ return [
         'current'             => 'Actual',
         'wizard'              => 'Configuración sin terminar',
         'wizard_unfinished'   => 'La configuración de :company no está terminada. Por favor, pida a su administrador que la complete.',
+        'no_contact'          => 'Usted todavía no es cliente de :company. Por favor, póngase en contacto con la compañía.',
         'back'                => 'Volver a :company',
         'switch'              => 'Elegir otra compañía',
         'default'             => 'Predeterminada',

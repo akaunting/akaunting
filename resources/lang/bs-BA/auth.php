@@ -52,6 +52,7 @@ return [
         'current'             => 'Trenutna',
         'wizard'              => 'Postavljanje nije završeno',
         'wizard_unfinished'   => 'Postavljanje tvrtke :company nije završeno. Molimo Vas da zamolite administratora da ga završi.',
+        'no_contact'          => 'Još niste kupac tvrtke :company. Molimo Vas da kontaktirate tvrtku.',
         'back'                => 'Nazad na :company',
         'switch'              => 'Odaberi drugu tvrtku',
         'default'             => 'Zadana',

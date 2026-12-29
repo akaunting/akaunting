@@ -38,6 +38,7 @@ return [
         'current'             => 'Aktuale',
         'wizard'              => 'Konfigurimi nuk ka përfunduar',
         'wizard_unfinished'   => 'Konfigurimi i :company nuk ka përfunduar. Ju lutemi, kërkojini administratorit tuaj ta përfundojë.',
+        'no_contact'          => 'Ju nuk jeni ende klient i :company. Ju lutemi, kontaktoni kompaninë.',
         'back'                => 'Kthehu te :company',
         'switch'              => 'Zgjidh një kompani tjetër',
         'default'             => 'E paracaktuar',

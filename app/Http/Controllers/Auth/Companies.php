@@ -7,37 +7,13 @@ use App\Events\Common\CompanySwitched;
 use App\Http\Requests\Auth\DefaultCompany as DefaultCompanyRequest;
 use App\Jobs\Auth\UpdateDefaultCompany;
 use App\Jobs\Auth\UpdateLastOpenedCompany;
-use App\Models\Setting\Setting;
 use App\Traits\Users;
-use App\Utilities\Date;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 class Companies extends Controller
 {
     use Users;
-
-    /**
-     * The settings shown for a company. The page comes before the company is opened,
-     * so nothing about its records is here.
-     *
-     * @var array
-     */
-    protected $settings = [
-        'company.name',
-        'company.logo',
-        'company.country',
-        'company.tax_number',
-        'default.currency',
-        'wizard.completed',
-    ];
-
-    /**
-     * More companies than this are paginated and searched on the server.
-     *
-     * @var int
-     */
-    protected $limit = 100;
 
     public function __construct()
     {
@@ -62,18 +38,18 @@ class Companies extends Controller
         $search = $request->query('search');
         $search = is_string($search) ? trim($search) : '';
 
-        $companies = $this->getCompanies($search);
+        $companies = $this->getCompaniesOfUser($search);
 
-        // The company that could not be opened, see open()
-        $unfinished = $this->getCompany((int) session('unfinished_company_id'));
+        // Why the last company could not be opened, see open()
+        $not_opened = session('company_not_opened');
 
         // Nothing to choose from
-        if ($search === '' && $companies->total() === 1 && ! $unfinished) {
+        if ($search === '' && $companies->total() === 1 && ! $not_opened) {
             return redirect()->route('companies.open', ['company_id' => $companies->first()->id]);
         }
 
         // The company the user is switching from
-        $current = $this->getCompany((int) $request->query('from'));
+        $current = $this->getCompanyOfUser((int) $request->query('from'));
 
         // The last one opened is on top, or the one before it when switching from that one
         $last = ($search === '' && $companies->onFirstPage())
@@ -87,7 +63,7 @@ class Companies extends Controller
             'back_url'      => $current ? $this->getBackUrl($current) : null,
             'search'        => $search,
             'lost_default'  => $lost_default,
-            'unfinished'    => $unfinished,
+            'not_opened'    => $not_opened,
         ]);
     }
 
@@ -112,11 +88,18 @@ class Companies extends Controller
 
         $is_unfinished = ! $user->isCustomer() && ! setting('wizard.completed', false);
 
-        // The wizard can not be opened without this permission, so the page says who can finish it
-        if ($is_unfinished && $user->cannot('read-common-companies')) {
+        $not_opened = match (true) {
+            // The portal shows the records of the contact
+            $user->isCustomer() && $user->contact()->doesntExist() => 'no_contact',
+            // The wizard can not be opened without this permission, so the page says who can finish it
+            $is_unfinished && $user->cannot('read-common-companies') => 'wizard_unfinished',
+            default => null,
+        };
+
+        if ($not_opened) {
             return redirect()
                 ->route('auth.companies.index', array_filter(['from' => $old_company_id]))
-                ->with('unfinished_company_id', $company->id);
+                ->with('company_not_opened', trans('auth.companies.' . $not_opened, ['company' => $company->name]));
         }
 
         // With ajaxDispatch, so the company opens even if this can not be saved
@@ -146,7 +129,7 @@ class Companies extends Controller
         $response = $this->ajaxDispatch(new UpdateDefaultCompany(user(), $request));
 
         if ($response['success']) {
-            $company = $this->getCompany((int) $response['data']->default_company_id);
+            $company = $this->getCompanyOfUser((int) $response['data']->default_company_id);
 
             $response['message'] = $company
                 ? trans('auth.companies.default_updated', ['company' => $company->name])
@@ -156,76 +139,6 @@ class Companies extends Controller
         $response['data'] = null;
 
         return response()->json($response);
-    }
-
-    protected function getCompanies($search)
-    {
-        $user = user();
-
-        return $user->withoutEvents(function () use ($user, $search) {
-            $query = $this->getCompanyQuery();
-
-            if ($search !== '') {
-                $query->whereIn('companies.id', Setting::allCompanies()
-                    ->select('company_id')
-                    ->whereIn('key', ['company.name', 'company.tax_number'])
-                    ->where('value', 'like', '%' . $search . '%')
-                );
-            }
-
-            $grammar = $query->getQuery()->getGrammar();
-
-            // The last opened first, then the default company and the others by name
-            $query->orderByRaw($grammar->wrap('user_companies.last_opened_at') . ' is null')
-                ->orderByDesc('user_companies.last_opened_at')
-                ->orderByRaw($grammar->wrap('companies.id') . ' = ? desc', [(int) $user->default_company_id])
-                ->orderBy(Setting::allCompanies()
-                    ->select('value')
-                    ->whereColumn('settings.company_id', 'companies.id')
-                    ->where('key', 'company.name')
-                    ->limit(1)
-                );
-
-            return $query->paginate($this->limit)->through(function ($company) {
-                return $this->setCompanyAttributes($company);
-            });
-        });
-    }
-
-    protected function getCompany($id)
-    {
-        if (empty($id)) {
-            return null;
-        }
-
-        return user()->withoutEvents(function () use ($id) {
-            $company = $this->getCompanyQuery()->where('companies.id', $id)->first();
-
-            return $company ? $this->setCompanyAttributes($company) : null;
-        });
-    }
-
-    /**
-     * The retrieved event of the companies loads all the settings of each one with a query,
-     * so it runs without the events and the settings needed are loaded together.
-     */
-    protected function getCompanyQuery()
-    {
-        return user()->companies()->withPivot('last_opened_at')->enabled()->with(['settings' => function ($query) {
-            $query->allCompanies()->whereIn('key', $this->settings);
-        }]);
-    }
-
-    protected function setCompanyAttributes($company)
-    {
-        $company->setCommonSettingsAsAttributes();
-
-        $last_opened_at = $company->pivot->last_opened_at;
-
-        $company->setAttribute('last_opened_at', $last_opened_at ? Date::parse($last_opened_at, 'UTC') : null);
-        $company->setAttribute('wizard_completed', (bool) $company->settings->firstWhere('key', 'wizard.completed')?->value);
-
-        return $company;
     }
 
     /**

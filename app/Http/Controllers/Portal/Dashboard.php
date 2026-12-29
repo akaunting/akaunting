@@ -20,9 +20,9 @@ class Dashboard
     {
         $contact = user()->contact;
 
-        // Redirect user redirect landing page..
+        // The landing page is this one, so the user is told that they are not a customer of the company
         if (!$contact) {
-            return redirect(user()->getLandingPageOfUser());
+            return redirect()->route('companies.open', ['company_id' => company_id()]);
         }
 
         $financial_year = $this->getFinancialYear();

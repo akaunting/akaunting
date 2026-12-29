@@ -53,6 +53,7 @@ return [
         'current'             => 'Semasa',
         'wizard'              => 'Persediaan belum selesai',
         'wizard_unfinished'   => 'Persediaan :company belum selesai. Sila minta pentadbir anda melengkapkannya.',
+        'no_contact'          => 'Anda belum menjadi pelanggan :company. Sila hubungi syarikat tersebut.',
         'back'                => 'Kembali ke :company',
         'switch'              => 'Pilih syarikat lain',
         'default'             => 'Lalai',

@@ -8,6 +8,7 @@ use App\Events\Common\CompanyForgotCurrent;
 use App\Events\Common\CompanyMadeCurrent;
 use App\Events\Common\CompanyMakingCurrent;
 use App\Models\Document\Document;
+use App\Models\Setting\Setting;
 use App\Traits\Contacts;
 use App\Traits\Media;
 use App\Traits\Owners;
@@ -731,6 +732,60 @@ class Company extends Eloquent implements Ownable
     public static function hasCurrent()
     {
         return static::getCurrent() !== null;
+    }
+
+    /**
+     * Scope to load only the given settings with the companies. The retrieved event loads all of them
+     * with a query for each company, so this one is for the queries without the events.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param array $keys
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeWithSettings($query, array $keys)
+    {
+        return $query->with(['settings' => function ($query) use ($keys) {
+            $query->allCompanies()->whereIn('key', $keys);
+        }]);
+    }
+
+    /**
+     * Scope to only include the companies with the value in one of the given settings.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param array $keys
+     * @param string $value
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeSearchSettings($query, array $keys, $value)
+    {
+        return $query->whereIn($this->qualifyColumn('id'), Setting::allCompanies()
+            ->select('company_id')
+            ->whereIn('key', $keys)
+            ->where('value', 'like', '%' . $value . '%')
+        );
+    }
+
+    /**
+     * Scope to sort the companies of a user: the last opened first, then the default one and the others by name.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder $query
+     * @param int|null $default_company_id
+     * @return \Illuminate\Database\Eloquent\Builder
+     */
+    public function scopeLastOpened($query, $default_company_id = null)
+    {
+        $grammar = $query->getQuery()->getGrammar();
+
+        return $query->orderByRaw($grammar->wrap('user_companies.last_opened_at') . ' is null')
+            ->orderByDesc('user_companies.last_opened_at')
+            ->orderByRaw($grammar->wrap($this->qualifyColumn('id')) . ' = ? desc', [(int) $default_company_id])
+            ->orderBy(Setting::allCompanies()
+                ->select('value')
+                ->whereColumn('settings.company_id', $this->qualifyColumn('id'))
+                ->where('key', 'company.name')
+                ->limit(1)
+            );
     }
 
     public function scopeSource($query, $source)

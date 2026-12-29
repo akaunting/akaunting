@@ -53,6 +53,7 @@ return [
         'current'             => 'Aktuell',
         'wizard'              => 'Einrichtung nicht abgeschlossen',
         'wizard_unfinished'   => 'Die Einrichtung von :company ist nicht abgeschlossen. Bitte wenden Sie sich an Ihren Administrator, um sie abzuschließen.',
+        'no_contact'          => 'Sie sind noch kein Kunde von :company. Bitte wenden Sie sich an das Unternehmen.',
         'back'                => 'Zurück zu :company',
         'switch'              => 'Anderes Unternehmen auswählen',
         'default'             => 'Standard',

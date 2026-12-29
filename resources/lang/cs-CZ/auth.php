@@ -53,6 +53,7 @@ return [
         'current'             => 'Aktuální',
         'wizard'              => 'Nastavení není dokončeno',
         'wizard_unfinished'   => 'Nastavení společnosti :company není dokončeno. Prosím, požádejte správce o jeho dokončení.',
+        'no_contact'          => 'Zatím nejste zákazníkem společnosti :company. Prosím, kontaktujte společnost.',
         'back'                => 'Zpět na :company',
         'switch'              => 'Vybrat jinou společnost',
         'default'             => 'Výchozí',

@@ -53,6 +53,7 @@ return [
         'current'             => 'Nuvarande',
         'wizard'              => 'Konfigurationen är inte klar',
         'wizard_unfinished'   => 'Konfigurationen av :company är inte klar. Be din administratör att slutföra den.',
+        'no_contact'          => 'Du är inte kund hos :company ännu. Kontakta företaget.',
         'back'                => 'Tillbaka till :company',
         'switch'              => 'Välj ett annat företag',
         'default'             => 'Standard',

@@ -38,6 +38,7 @@ return [
         'current'             => '目前',
         'wizard'              => '設定未完成',
         'wizard_unfinished'   => ':company 的設定未完成，請聯絡您的管理員完成設定。',
+        'no_contact'          => '您還不是 :company 的客戶，請聯絡該公司。',
         'back'                => '返回 :company',
         'switch'              => '選擇其他公司',
         'default'             => '預設',

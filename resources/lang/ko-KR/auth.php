@@ -36,6 +36,7 @@ return [
         'current'             => '현재',
         'wizard'              => '설정 미완료',
         'wizard_unfinished'   => ':company의 설정이 완료되지 않았습니다. 관리자에게 설정 완료를 요청하세요.',
+        'no_contact'          => '아직 :company의 고객이 아닙니다. 회사에 문의하세요.',
         'back'                => ':company(으)로 돌아가기',
         'switch'              => '다른 회사 선택',
         'default'             => '기본값',

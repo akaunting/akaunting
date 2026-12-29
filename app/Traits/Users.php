@@ -3,6 +3,7 @@
 namespace App\Traits;
 
 use App\Models\Auth\UserInvitation;
+use App\Utilities\Date;
 use Illuminate\Support\Facades\Route;
 
 trait Users
@@ -133,6 +134,72 @@ trait Users
         if (empty($company)) {
             return null;
         }
+
+        return $company;
+    }
+
+    /**
+     * Get the companies the active user can open, with only the settings shown to choose one of them
+     *
+     * @param  string $search
+     * @param  int    $limit
+     *
+     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
+     */
+    public function getCompaniesOfUser($search = '', $limit = 100)
+    {
+        $user = user();
+
+        return $user->withoutEvents(function () use ($user, $search, $limit) {
+            return $this->getCompanyQueryOfUser()
+                ->when($search !== '', fn ($query) => $query->searchSettings(['company.name', 'company.tax_number'], $search))
+                ->lastOpened($user->default_company_id)
+                ->paginate($limit)
+                ->through(fn ($company) => $this->setCompanyAttributesOfUser($company));
+        });
+    }
+
+    /**
+     * Get one of the companies the active user can open, as in the list of them
+     *
+     * @param  int $id
+     *
+     * @return null|\App\Models\Common\Company
+     */
+    public function getCompanyOfUser($id)
+    {
+        if (empty($id)) {
+            return null;
+        }
+
+        return user()->withoutEvents(function () use ($id) {
+            $company = $this->getCompanyQueryOfUser()->where('companies.id', $id)->first();
+
+            return $company ? $this->setCompanyAttributesOfUser($company) : null;
+        });
+    }
+
+    protected function getCompanyQueryOfUser()
+    {
+        // The company is not opened yet, so nothing about its records is here
+        return user()->companies()->withPivot('last_opened_at')->enabled()->withSettings([
+            'company.name',
+            'company.logo',
+            'company.country',
+            'company.tax_number',
+            'default.currency',
+            'wizard.completed',
+        ]);
+    }
+
+    protected function setCompanyAttributesOfUser($company)
+    {
+        $company->setCommonSettingsAsAttributes();
+
+        $last_opened_at = $company->pivot->last_opened_at;
+
+        $company->setAttribute('last_opened_at', $last_opened_at ? Date::parse($last_opened_at, 'UTC') : null);
+        $company->setAttribute('wizard_completed', (bool) $company->settings->firstWhere('key', 'wizard.completed')?->value);
 
         return $company;
     }

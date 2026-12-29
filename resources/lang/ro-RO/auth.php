@@ -53,6 +53,7 @@ return [
         'current'             => 'Curentă',
         'wizard'              => 'Configurarea nu este finalizată',
         'wizard_unfinished'   => 'Configurarea companiei :company nu este finalizată. Te rugăm să ceri administratorului să o finalizeze.',
+        'no_contact'          => 'Nu ești încă client al companiei :company. Te rugăm să contactezi compania.',
         'back'                => 'Înapoi la :company',
         'switch'              => 'Alege altă companie',
         'default'             => 'Implicită',

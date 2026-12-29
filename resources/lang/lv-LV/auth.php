@@ -53,6 +53,7 @@ return [
         'current'             => 'Pašreizējais',
         'wizard'              => 'Iestatīšana nav pabeigta',
         'wizard_unfinished'   => 'Uzņēmuma :company iestatīšana nav pabeigta. Lūdzu, palūdziet administratoram to pabeigt.',
+        'no_contact'          => 'Jūs vēl neesat uzņēmuma :company pircējs. Lūdzu, sazinieties ar uzņēmumu.',
         'back'                => 'Atpakaļ: :company',
         'switch'              => 'Izvēlēties citu uzņēmumu',
         'default'             => 'Noklusējuma',

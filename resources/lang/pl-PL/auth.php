@@ -53,6 +53,7 @@ return [
         'current'             => 'Bieżąca',
         'wizard'              => 'Konfiguracja nieukończona',
         'wizard_unfinished'   => 'Konfiguracja firmy :company nie została ukończona. Poproś administratora o jej ukończenie.',
+        'no_contact'          => 'Nie jesteś jeszcze klientem firmy :company. Skontaktuj się z firmą.',
         'back'                => 'Wróć do: :company',
         'switch'              => 'Wybierz inną firmę',
         'default'             => 'Domyślna',

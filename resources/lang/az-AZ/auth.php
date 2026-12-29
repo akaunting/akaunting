@@ -38,6 +38,7 @@ return [
         'current'             => 'Cari',
         'wizard'              => 'Quraşdırma tamamlanmayıb',
         'wizard_unfinished'   => ':company şirkətinin quraşdırması tamamlanmayıb. Zəhmət olmasa administratorunuzdan tamamlamasını xahiş edin.',
+        'no_contact'          => 'Siz hələ :company şirkətinin müştərisi deyilsiniz. Zəhmət olmasa şirkətlə əlaqə saxlayın.',
         'back'                => ':company şirkətinə qayıt',
         'switch'              => 'Başqa şirkət seç',
         'default'             => 'Varsayılan',

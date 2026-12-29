@@ -53,6 +53,7 @@ return [
         'current'             => 'Açık',
         'wizard'              => 'Kurulum bitmedi',
         'wizard_unfinished'   => ':company şirketinin kurulumu bitmedi. Lütfen yöneticinizden tamamlamasını isteyin.',
+        'no_contact'          => 'Henüz :company şirketinin müşterisi değilsiniz. Lütfen şirketle iletişime geçin.',
         'back'                => ':company şirketine dön',
         'switch'              => 'Başka bir şirket seç',
         'default'             => 'Varsayılan',

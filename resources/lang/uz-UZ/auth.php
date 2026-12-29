@@ -38,6 +38,7 @@ return [
         'current'             => 'Joriy',
         'wizard'              => 'Sozlash tugallanmagan',
         'wizard_unfinished'   => ':company kompaniyasini sozlash tugallanmagan. Iltimos, administratoringizdan uni tugatishni so\'rang.',
+        'no_contact'          => 'Siz hali :company kompaniyasining mijozi emassiz. Iltimos, kompaniya bilan bog\'laning.',
         'back'                => ':company kompaniyasiga qaytish',
         'switch'              => 'Boshqa kompaniyani tanlash',
         'default'             => 'Standart',

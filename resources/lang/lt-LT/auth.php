@@ -38,6 +38,7 @@ return [
         'current'             => 'Dabartinė',
         'wizard'              => 'Sąranka nebaigta',
         'wizard_unfinished'   => 'Įmonės :company sąranka nebaigta. Prašome kreiptis į administratorių, kad ją užbaigtų.',
+        'no_contact'          => 'Jūs dar nesate įmonės :company klientas. Prašome susisiekti su įmone.',
         'back'                => 'Grįžti: :company',
         'switch'              => 'Pasirinkti kitą įmonę',
         'default'             => 'Numatytoji',

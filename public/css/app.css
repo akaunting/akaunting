@@ -17819,6 +17819,9 @@ input[type=file]::file-selector-button:hover{
 .grid-cols-9{
   grid-template-columns: repeat(9, minmax(0, 1fr));
 }
+.grid-cols-\[repeat\(auto-fit\2c minmax\(min\(100\%\2c 400px\)\2c 1fr\)\)\]{
+  grid-template-columns: repeat(auto-fit,minmax(min(100%, 400px),1fr));
+}
 .grid-cols-none{
   grid-template-columns: none;
 }
@@ -68191,6 +68194,10 @@ html[dir="rtl"] .el-select-dropdown.is-multiple .el-select-dropdown__item.select
   content: var(--tw-content);
   position: absolute;
 }
+.after\:inset-0::after{
+  content: var(--tw-content);
+  inset: 0px;
+}
 .after\:-right-3\.5::after{
   content: var(--tw-content);
   right: -0.875rem;
@@ -68294,6 +68301,10 @@ html[dir="rtl"] .el-select-dropdown.is-multiple .el-select-dropdown__item.select
 .hover\:border-peach_orange-600:hover{
   --tw-border-opacity: 1;
   border-color: rgb(183 137 57 / var(--tw-border-opacity, 1));
+}
+.hover\:border-purple:hover{
+  --tw-border-opacity: 1;
+  border-color: rgb(85 88 139 / var(--tw-border-opacity, 1));
 }
 .hover\:border-silver-600:hover{
   --tw-border-opacity: 1;
@@ -68798,6 +68809,10 @@ html[dir="rtl"] .el-select-dropdown.is-multiple .el-select-dropdown__item.select
 
   .sm\:max-w-4xl{
     max-width: 56rem;
+  }
+
+  .sm\:max-w-xs{
+    max-width: 20rem;
   }
 
   .sm\:flex-1{
@@ -71545,4 +71560,7 @@ html[dir="rtl"] .el-select-dropdown.is-multiple .el-select-dropdown__item.select
   .print\:hidden{
     display: none;
   }
+}
+.\[\&\[v-cloak\]\]\:hidden[v-cloak]{
+  display: none;
 }

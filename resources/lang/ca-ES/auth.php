@@ -53,6 +53,7 @@ return [
         'current'             => 'Actual',
         'wizard'              => 'Configuració sense acabar',
         'wizard_unfinished'   => 'La configuració de :company no està acabada. Si us plau, demana al teu administrador que la completi.',
+        'no_contact'          => 'Encara no ets client de :company. Si us plau, contacta amb l\'empresa.',
         'back'                => 'Torna a :company',
         'switch'              => 'Tria una altra empresa',
         'default'             => 'Per defecte',
