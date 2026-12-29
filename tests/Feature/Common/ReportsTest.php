@@ -506,10 +506,19 @@ class ReportsTest extends FeatureTestCase
 
         $model->refresh();
 
-        $this->loginAs()
+        $countAppliedTables = function (string $html): int {
+            $dom = new \DOMDocument();
+            $this->assertTrue(@$dom->loadHTML($html));
+
+            return (new \DOMXPath($dom))->query('//table[contains(concat(" ", normalize-space(@class), " "), " rp-applied ")]')->length;
+        };
+
+        $print = $this->loginAs()
             ->get(route('reports.print', [$model->id] + $query))
             ->assertOk()
             ->assertSeeInOrder([$model->name, $excluded, trans('reports.net_profit')]);
+
+        $this->assertSame(1, $countAppliedTables($print->getContent()));
 
         $this->loginAs()->get(route('reports.pdf', [$model->id] + $query))->assertOk();
 
@@ -545,7 +554,7 @@ class ReportsTest extends FeatureTestCase
         // A report that lists its chips itself leaves the list out
         $report->views['applied'] = null;
 
-        $this->assertStringNotContainsString('rp-applied', view($report->views['print'], ['print' => true])->with('class', $report)->render());
+        $this->assertSame(0, $countAppliedTables(view($report->views['print'], ['print' => true])->with('class', $report)->render()));
     }
 
     public function testItShouldTakeTheTotalDiscountOffTheDocumentItems()
