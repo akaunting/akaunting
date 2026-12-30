@@ -45,15 +45,15 @@ class Script extends Component
 
     protected function getSource($alias, $folder, $file)
     {
-        $path = 'public/js/';
+        $path = 'js/';
         $version = version('short');
+        $module = null;
 
         if ($alias != 'core') {
             try {
                 $module = module($alias);
 
                 if ($module) {
-                    $path = 'modules/' . $module->getStudlyName() . '/Resources/assets/js/';
                     $version = module_version($alias);
                 }
             } catch (\Exception $e) {
@@ -67,6 +67,6 @@ class Script extends Component
 
         $path .= $file . '.min.js?v=' . $version;
 
-        return $path;
+        return $module ? module_asset($alias, $path) : asset_url($path);
     }
 }

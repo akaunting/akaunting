@@ -31,6 +31,7 @@ use App\Traits\Sources;
 use App\Traits\Translations;
 use App\Utilities\Modules;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Akaunting\Module\Module;
 
 trait Import
@@ -562,15 +563,16 @@ trait Import
         $sample_file = config('import.' . $group . '.' . $type . '.sample_file');
 
         if (! empty($sample_file)) {
-            return url($sample_file);
+            // Modules give the whole path of their own files
+            return Str::startsWith($sample_file, 'modules/') ? asset($sample_file) : asset_url($sample_file);
         }
 
         $module = module($group);
 
-        $sample_file = url('public/files/import/' . $type . '.xlsx');
+        $sample_file = asset_url('files/import/' . $type . '.xlsx');
 
         if ($module instanceof Module) {
-            $sample_file = url('modules/' . $module->getStudlyName() . '/Resources/assets/' . $type . '.xlsx');
+            $sample_file = module_asset($module->getAlias(), $type . '.xlsx');
         }
 
         return $sample_file;

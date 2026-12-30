@@ -69,4 +69,12 @@ function sanitizeHtml(html) {
     });
 }
 
-export {getQueryVariable, removeURLParameter, calculationToQuantity, setPromiseTimeout, sanitizeHtml}
+// The address of a file in the public folder, like img/user.svg, as asset_url() of the server gives it.
+// The apps with a layout of their own and the older versions of the core don't have the variable.
+function assetUrl(path) {
+    let root = (typeof asset_url !== 'undefined') ? asset_url : app_url + '/public';
+
+    return root.replace(/\/+$/, '') + '/' + path;
+}
+
+export {getQueryVariable, removeURLParameter, calculationToQuantity, setPromiseTimeout, sanitizeHtml, assetUrl}

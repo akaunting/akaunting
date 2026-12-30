@@ -1,6 +1,9 @@
 let shortcuts;
 
-axios.get('public/shortcuts-config.json')
+// The same as assetUrl() of the scripts, which this file can't import since it isn't built
+const assetRoot = (typeof asset_url !== 'undefined') ? asset_url : app_url + '/public';
+
+axios.get(assetRoot.replace(/\/+$/, '') + '/shortcuts-config.json')
   .then(function (response) {
     shortcuts = response.data
   })

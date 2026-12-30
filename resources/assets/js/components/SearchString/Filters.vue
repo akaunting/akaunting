@@ -93,6 +93,8 @@
 </template>
 
 <script>
+    import { assetUrl } from './../../plugins/functions';
+
     export default {
         name: 'filters',
 
@@ -124,7 +126,7 @@
                         'enabled': true,
                         'symbol': {
                             'sign': '=',
-                            'img': app_url +  "/public/img/tailwind_icons/not-equal.svg",
+                            'img': assetUrl('img/tailwind_icons/not-equal.svg'),
                         },
                         'text': '',
                     },

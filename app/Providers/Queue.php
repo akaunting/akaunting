@@ -105,6 +105,12 @@ class Queue extends Provider
 
             $company->makeCurrent();
 
+            // The addresses would stay with the company of an earlier job. A job run in place
+            // (the sync connection) uses the ones of the request around it.
+            if ($event->connectionName !== 'sync') {
+                app('url')->defaults(['company_id' => $company->id]);
+            }
+
             // TODO: Move queue control at the beginning of the closure
             if (should_queue()) {
                 $this->registerModules();

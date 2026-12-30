@@ -14,8 +14,20 @@ use Livewire\Livewire;
 
 define('LARAVEL_START', microtime(true));
 
-$_ENV['ASSET_URL'] = $_ENV['ASSET_URL'] ?? './';
 $_ENV['LIVEWIRE_ASSET_URL'] = $_ENV['LIVEWIRE_ASSET_URL'] ?? './';
+
+/*
+|--------------------------------------------------------------------------
+| Give The Static Files Out Of The Public Folder
+|--------------------------------------------------------------------------
+|
+| The web server can't reach the files of the modules here, because they are
+| not in the public folder. They are given before the framework starts, so
+| the cached routes of the application have no effect on them.
+|
+*/
+
+require __DIR__.'/../bootstrap/assets.php';
 
 /*
 |--------------------------------------------------------------------------
@@ -57,6 +69,13 @@ require __DIR__.'/../vendor/autoload.php';
 */
 
 $app = require_once __DIR__.'/../bootstrap/app.php';
+
+// After the .env file is read, so that the address of the assets there is not lost
+$app->afterLoadingEnvironment(function () {
+    if (empty(env('ASSET_URL'))) {
+        $_SERVER['ASSET_URL'] = $_ENV['ASSET_URL'] = './';
+    }
+});
 
 $app->booted(function () {
     Livewire::setScriptRoute(function ($handle) {

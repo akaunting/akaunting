@@ -15,7 +15,7 @@ class HandleRequests extends Mechanism
     function boot()
     {
         app($this::class)->setUpdateRoute(function ($handle) {
-            return Route::post('/livewire/update', $handle)->middleware('web');
+            return Route::post('/livewire/update', $handle)->middleware('web')->name('default.livewire.update');
         });
 
         $this->skipRequestPayloadTamperingMiddleware();
@@ -28,8 +28,14 @@ class HandleRequests extends Mechanism
         )->start('/');*/
 
         // @akaunting change start
-        return (string) route($this->updateRoute->getName());
+        return (string) route($this->getUpdateRoute()->getName());
         // @akaunting change end
+    }
+
+    function getUpdateRoute()
+    {
+        // The route files are not read when the routes are cached, so setUpdateRoute() of routes/common.php is not called
+        return Route::getRoutes()->getByName('livewire.update') ?? $this->updateRoute;
     }
 
     function skipRequestPayloadTamperingMiddleware()
