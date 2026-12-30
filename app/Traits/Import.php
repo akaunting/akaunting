@@ -567,10 +567,10 @@ trait Import
 
         $module = module($group);
 
-        $sample_file = url('public/files/import/' . $type . '.xlsx');
+        $sample_file = asset_url('files/import/' . $type . '.xlsx');
 
         if ($module instanceof Module) {
-            $sample_file = url('modules/' . $module->getStudlyName() . '/Resources/assets/' . $type . '.xlsx');
+            $sample_file = module_asset($module->getAlias(), $type . '.xlsx');
         }
 
         return $sample_file;
