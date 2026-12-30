@@ -14,7 +14,6 @@ use Livewire\Livewire;
 
 define('LARAVEL_START', microtime(true));
 
-$_ENV['ASSET_URL'] = $_ENV['ASSET_URL'] ?? './';
 $_ENV['LIVEWIRE_ASSET_URL'] = $_ENV['LIVEWIRE_ASSET_URL'] ?? './';
 
 /*
@@ -70,6 +69,13 @@ require __DIR__.'/../vendor/autoload.php';
 */
 
 $app = require_once __DIR__.'/../bootstrap/app.php';
+
+// After the .env file is read, so that the address of the assets there is not lost
+$app->afterLoadingEnvironment(function () {
+    if (empty(env('ASSET_URL'))) {
+        $_SERVER['ASSET_URL'] = $_ENV['ASSET_URL'] = './';
+    }
+});
 
 $app->booted(function () {
     Livewire::setScriptRoute(function ($handle) {
