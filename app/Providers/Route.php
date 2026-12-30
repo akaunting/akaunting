@@ -114,14 +114,23 @@ class Route extends Provider
     }
 
     /**
+     * Bootstrap any application services.
+     *
+     * @return void
+     */
+    public function boot()
+    {
+        // Not in map(), which is not called when the routes are cached
+        $this->configureRateLimiting();
+    }
+
+    /**
      * Define the routes for the application.
      *
      * @return void
      */
     public function map()
     {
-        $this->configureRateLimiting();
-
         $this->mapInstallRoutes();
 
         $this->mapApiRoutes();

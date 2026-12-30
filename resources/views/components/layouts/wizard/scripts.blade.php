@@ -1,9 +1,9 @@
 @stack('scripts_start')
 
 <!-- Core -->
-<script src="{{ asset('public/vendor/js-cookie/js.cookie.js') }}"></script>
-<script type="text/javascript" src="{{ asset('public/akaunting-js/generalAction.js') }}"></script>
-<script type="text/javascript" src="{{ asset('public/akaunting-js/popper.js') }}"></script>
+<script src="{{ asset_url('vendor/js-cookie/js.cookie.js') }}"></script>
+<script type="text/javascript" src="{{ asset_url('akaunting-js/generalAction.js') }}"></script>
+<script type="text/javascript" src="{{ asset_url('akaunting-js/popper.js') }}"></script>
 
 <script type="text/javascript">
     var wizard_translations = {!! json_encode($translations) !!};
@@ -14,7 +14,7 @@
     var wizard_modules = {!! json_encode($modules) !!};
 </script>
 
-<script src="{{ asset('public/js/wizard/wizard.min.js?v=' . version('short')) }}"></script>
+<script src="{{ asset_url('js/wizard/wizard.min.js?v=' . version('short')) }}"></script>
 
 @stack('body_css')
 
