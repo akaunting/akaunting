@@ -127,6 +127,16 @@ if (! function_exists('company_id')) {
     }
 }
 
+if (! function_exists('company_url')) {
+    /**
+     * The address of a page of the current company, like company_url('uploads/12').
+     */
+    function company_url(string $path = ''): string
+    {
+        return url(company_id() . '/' . ltrim($path, '/'));
+    }
+}
+
 if (! function_exists('team')) {
     /**
      * Get team of current company.
@@ -702,6 +712,16 @@ if (! function_exists('asset_url')) {
     function asset_url(string $path): string
     {
         return AssetResolver::asset($path);
+    }
+}
+
+if (! function_exists('secure_asset_url')) {
+    /**
+     * The same as asset_url(), but always the full address with https.
+     */
+    function secure_asset_url(string $path): string
+    {
+        return AssetResolver::asset($path, true);
     }
 }
 

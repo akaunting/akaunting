@@ -17,7 +17,7 @@ class AssetResolver
     /**
      * The address of a file in the public folder, like img/user.svg.
      */
-    public static function asset(string $path): string
+    public static function asset(string $path, bool $secure = false): string
     {
         if (url()->isValidUrl($path)) {
             return $path;
@@ -26,7 +26,7 @@ class AssetResolver
         // The addresses written before this class start with public/, which is the prefix itself
         $path = preg_replace('~^/*public/+~', '', $path);
 
-        return static::resolve(trim((string) config('app.asset_prefix'), '/') . '/' . ltrim($path, '/'));
+        return static::resolve(trim((string) config('app.asset_prefix'), '/') . '/' . ltrim($path, '/'), $secure);
     }
 
     /**
@@ -46,8 +46,17 @@ class AssetResolver
         return static::resolve($folder . ltrim(Str::after($path, $folder), '/'));
     }
 
-    protected static function resolve(string $path): string
+    protected static function resolve(string $path, bool $secure = false): string
     {
-        return asset($path);
+        $address = asset($path);
+
+        if (! $secure) {
+            return $address;
+        }
+
+        // The secure_asset() of Laravel leaves ./ and http:// in ASSET_URL as they are
+        return Str::startsWith($address, 'http')
+                ? preg_replace('~^http://~', 'https://', $address)
+                : url()->assetFrom(null, $path, true);
     }
 }

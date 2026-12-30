@@ -130,6 +130,31 @@ class AssetResolverTest extends TestCase
         ];
     }
 
+    /**
+     * @dataProvider secureRoots
+     */
+    public function testItShouldGiveTheFullAddressWithHttps(string|null $root, string $expected): void
+    {
+        $this->app->instance('url', new UrlGenerator($this->app['routes'], $this->app['request'], $root));
+
+        $this->assertSame($expected . 'public/img/user.svg?v=3.3.4', secure_asset_url('img/user.svg?v=3.3.4'));
+
+        config(['app.asset_prefix' => '']);
+
+        $this->assertSame($expected . 'img/user.svg', secure_asset_url('img/user.svg'));
+        $this->assertSame($expected . 'img/user.svg', secure_asset_url('public/img/user.svg'));
+    }
+
+    public static function secureRoots(): array
+    {
+        return [
+            'no root'               => [null, 'https://localhost/'],
+            'public entry point'    => ['./', 'https://localhost/'],
+            'another server'        => ['https://assets.example.com', 'https://assets.example.com/'],
+            'another http server'   => ['http://assets.example.com', 'https://assets.example.com/'],
+        ];
+    }
+
     public function testItShouldGiveTheSameAddressesAsTheAssetHelperOnSharedHosting(): void
     {
         foreach (['public/img/user.svg', 'public/css/app.css?v=3.3.4', 'public/files/import/items.xlsx'] as $path) {
