@@ -11,17 +11,17 @@ use Illuminate\Support\Facades\Facade;
 use Tests\Feature\FeatureTestCase;
 
 /**
- * A yearly report whose date filter spans more than one financial year has a column for each of them, named after
- * that year, with the amounts of that year only.
+ * A report has a column for each period its date filter touches, named after that period, with the amounts of that
+ * period only: a yearly one for each financial year, and the last period too when only a part of it is in the filter.
  */
-class ProfitLossYearlyPeriodTest extends FeatureTestCase
+class ProfitLossPeriodColumnsTest extends FeatureTestCase
 {
     public function testItShouldNameEachCalendarYearOfTheDateFilter()
     {
         foreach (['begins', 'ends'] as $denote) {
             $this->setFinancialYear('01-01', $denote);
 
-            $this->assertYearlyColumns('2026-01-01', '2028-12-31', [
+            $this->assertColumns('2026-01-01', '2028-12-31', [
                 '2026' => ['2026-05-10', 100],
                 '2027' => ['2027-05-10', 250],
                 '2028' => ['2028-02-10', 400],
@@ -33,7 +33,7 @@ class ProfitLossYearlyPeriodTest extends FeatureTestCase
     {
         $this->setFinancialYear('01-04', 'begins');
 
-        $this->assertYearlyColumns('2026-04-01', '2028-03-31', [
+        $this->assertColumns('2026-04-01', '2028-03-31', [
             '2026' => ['2026-05-10', 100],
             '2027' => ['2028-02-10', 250],
         ]);
@@ -43,10 +43,58 @@ class ProfitLossYearlyPeriodTest extends FeatureTestCase
     {
         $this->setFinancialYear('01-04', 'ends');
 
-        $this->assertYearlyColumns('2026-04-01', '2028-03-31', [
+        $this->assertColumns('2026-04-01', '2028-03-31', [
             '2027' => ['2026-05-10', 100],
             '2028' => ['2028-02-10', 250],
         ]);
+    }
+
+    public function testItShouldHaveAColumnForEachFinancialYearOfADateFilterThatStartsInsideOne()
+    {
+        $years = [
+            ['2026-07-10', 100],
+            ['2027-07-10', 250],
+            ['2028-04-15', 400],
+        ];
+
+        foreach (['begins' => ['2026', '2027', '2028'], 'ends' => ['2027', '2028', '2029']] as $denote => $labels) {
+            $this->setFinancialYear('01-04', $denote);
+
+            $this->assertColumns('2026-06-01', '2028-05-31', array_combine($labels, $years), $denote);
+        }
+    }
+
+    public function testItShouldHaveAColumnForEachQuarterOfADateFilterThatStartsInsideOne()
+    {
+        $this->setFinancialYear('01-04', 'begins');
+
+        $this->assertColumns('2026-05-15', '2026-11-10', [
+            'Apr 2026 - Jun 2026' => ['2026-05-20', 100],
+            'Jul 2026 - Sep 2026' => ['2026-08-10', 250],
+            'Oct 2026 - Dec 2026' => ['2026-11-05', 400],
+        ], '', 'quarterly');
+    }
+
+    public function testItShouldHaveAColumnForEachMonthOfADateFilterThatStartsInsideOne()
+    {
+        $this->setFinancialYear('01-01', 'begins');
+
+        $this->assertColumns('2026-01-20', '2026-03-10', [
+            'Jan 2026' => ['2026-01-25', 100],
+            'Feb 2026' => ['2026-02-10', 250],
+            'Mar 2026' => ['2026-03-05', 400],
+        ], '', 'monthly');
+    }
+
+    public function testItShouldHaveAColumnForEachWeekOfADateFilterThatStartsInsideOne()
+    {
+        $this->setFinancialYear('01-01', 'begins');
+
+        $this->assertColumns('2026-02-10', '2026-02-20', [
+            '05 Feb 2026 - 11 Feb 2026' => ['2026-02-10', 100],
+            '12 Feb 2026 - 18 Feb 2026' => ['2026-02-15', 250],
+            '19 Feb 2026 - 25 Feb 2026' => ['2026-02-20', 400],
+        ], '', 'weekly');
     }
 
     public function testItShouldLinkALaterYearToItsOwnDates()
@@ -55,6 +103,13 @@ class ProfitLossYearlyPeriodTest extends FeatureTestCase
             $this->setFinancialYear('01-04', $denote);
 
             $this->assertLaterYearLink('2026-04-01', '2028-03-31', '2028-02-10', $column, '2027-04-01', '2028-03-31');
+        }
+
+        // The last year of the date filter, of which only a part is in it
+        foreach (['begins' => '2028', 'ends' => '2029'] as $denote => $column) {
+            $this->setFinancialYear('01-04', $denote);
+
+            $this->assertLaterYearLink('2026-06-01', '2028-05-31', '2028-04-15', $column, '2028-04-01', '2028-05-31');
         }
 
         $this->setFinancialYear('01-01', 'begins');
@@ -69,23 +124,23 @@ class ProfitLossYearlyPeriodTest extends FeatureTestCase
     {
         $this->setFinancialYear('01-04', 'begins');
 
-        $this->assertYearlyColumns('2026-04-01', '2027-03-31', ['2026' => ['2027-01-20', 100]]);
+        $this->assertColumns('2026-04-01', '2027-03-31', ['2026' => ['2027-01-20', 100]]);
 
         $this->setFinancialYear('01-04', 'ends');
 
-        $this->assertYearlyColumns('2026-04-01', '2027-03-31', ['2027' => ['2027-01-20', 100]]);
+        $this->assertColumns('2026-04-01', '2027-03-31', ['2027' => ['2027-01-20', 100]]);
 
         $this->setFinancialYear('01-01', 'begins');
 
-        $this->assertYearlyColumns('2026-01-01', '2026-12-31', ['2026' => ['2026-05-10', 100]]);
+        $this->assertColumns('2026-01-01', '2026-12-31', ['2026' => ['2026-05-10', 100]]);
     }
 
     /**
-     * Load the report with one income in each year, and compare its columns and their income totals.
+     * Load the report with one income in each period, and compare its columns and their income totals.
      *
      * @param array $years label => [paid_at, amount]
      */
-    protected function assertYearlyColumns(string $start_date, string $end_date, array $years, string $message = ''): void
+    protected function assertColumns(string $start_date, string $end_date, array $years, string $message = '', string $period = 'yearly'): void
     {
         $this->travelTo(Date::parse('2026-12-22 12:00:00'));
 
@@ -99,7 +154,7 @@ class ProfitLossYearlyPeriodTest extends FeatureTestCase
 
         $this->setRequest(['start_date' => $start_date, 'end_date' => $end_date]);
 
-        $report = new ProfitLoss($this->createReport());
+        $report = new ProfitLoss($this->createReport($period));
 
         $message = trim($message . ' ' . $start_date . ' - ' . $end_date);
 
@@ -146,14 +201,14 @@ class ProfitLossYearlyPeriodTest extends FeatureTestCase
         $later->forceDelete();
     }
 
-    protected function createReport(): Report
+    protected function createReport(string $period = 'yearly'): Report
     {
         return Report::create([
             'company_id' => company_id(),
             'class' => ProfitLoss::class,
             'name' => 'Profit & Loss',
             'description' => 'Profit & Loss',
-            'settings' => ['group' => 'category', 'period' => 'yearly', 'basis' => 'accrual'],
+            'settings' => ['group' => 'category', 'period' => $period, 'basis' => 'accrual'],
             'created_from' => 'core::test',
             'created_by' => $this->user->id,
         ]);
