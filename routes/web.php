@@ -14,3 +14,10 @@ use Livewire\Livewire;
 
     return Route::get($base . '/vendor/livewire/livewire/dist/livewire.min.js', $handle);
 });
+
+// The shortcuts of manifest.json, which have no company in their address
+Route::group(['as' => 'shortcuts.', 'middleware' => ['auth', 'auth.disabled']], function () {
+    Route::get('sales/invoices/create', 'Common\Shortcuts@open')->defaults('page', 'invoices.create')->name('invoices');
+    Route::get('purchases/bills/create', 'Common\Shortcuts@open')->defaults('page', 'bills.create')->name('bills');
+    Route::get('banking/transactions/create', 'Common\Shortcuts@open')->defaults('page', 'transactions.create')->name('transactions');
+});
