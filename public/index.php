@@ -19,6 +19,19 @@ $_ENV['LIVEWIRE_ASSET_URL'] = $_ENV['LIVEWIRE_ASSET_URL'] ?? './';
 
 /*
 |--------------------------------------------------------------------------
+| Give The Static Files Out Of The Public Folder
+|--------------------------------------------------------------------------
+|
+| The web server can't reach the files of the modules here, because they are
+| not in the public folder. They are given before the framework starts, so
+| the cached routes of the application have no effect on them.
+|
+*/
+
+require __DIR__.'/../bootstrap/assets.php';
+
+/*
+|--------------------------------------------------------------------------
 | Check If The Application Is Under Maintenance
 |--------------------------------------------------------------------------
 |
