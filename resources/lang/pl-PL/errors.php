@@ -6,6 +6,7 @@ return [
         '403'       => 'Ups! Dostęp zabroniony.',
         '404'       => 'Ups! Nie znaleziono strony.',
         '500'       => 'Ups! Coś poszło nie tak',
+        'offline'   => 'Jesteś offline',
     ],
 
     'header' => [
@@ -18,6 +19,7 @@ return [
         '403'       => 'Nie możesz uzyskać dostępu do tej strony.',
         '404'       => 'Nie mogliśmy znaleźć strony, której szukasz.',
         '500'       => 'Będziemy pracować nad naprawą tego problemu.',
+        'offline'   => 'Sprawdź połączenie z internetem i spróbuj ponownie.',
         'record'    => 'Nie mogliśmy znaleźć rekordu, którego szukasz.',
         'amount'    => 'Ta strona zawiera nieprawidłowe kwoty! Skontaktuj się z administratorem systemu.',
     ],

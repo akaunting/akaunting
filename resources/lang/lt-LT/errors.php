@@ -6,6 +6,7 @@ return [
         '403' => 'Negalima Prieiga',
         '404' => 'Puslapis nerastas',
         '500' => 'Oi... Kažkas įvyko ne taip',
+        'offline' => 'Nėra interneto ryšio',
     ],
 
     'header' => [
@@ -18,6 +19,7 @@ return [
         '403' => 'Negalite matyti šio puslapio.',
         '404' => 'Negalėjome rasti puslapio kurio ieškojote.',
         '500' => 'Mes tuoj pat stengsimės tai sutvarkyti.',
+        'offline' => 'Patikrinkite interneto ryšį ir bandykite dar kartą.',
     ],
 
 ];
