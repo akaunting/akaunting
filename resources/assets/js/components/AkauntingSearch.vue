@@ -176,7 +176,7 @@
 import moment from 'moment';
 import flatPicker from "vue-flatpickr-component";
 import "flatpickr/dist/flatpickr.css";
-import {getQueryVariable, removeURLParameter} from './../plugins/functions';
+import {getQueryVariable, removeURLParameter, assetUrl} from './../plugins/functions';
 
 export default {
     name: 'akaunting-search',
@@ -302,7 +302,7 @@ export default {
             show_button: false,
             show_close_icon: false,
             show_icon: true,
-            not_equal_image: app_url +  "/public/img/tailwind_icons/not-equal.svg",
+            not_equal_image: assetUrl('img/tailwind_icons/not-equal.svg'),
             input_focus: false,
             defaultPlaceholder: this.placeholder,
             dynamicPlaceholder: this.placeholder,

@@ -37,6 +37,7 @@
     <script type="text/javascript"><!--
         var url = '{{ url("/") }}';
         var app_url = '{{ config("app.url") }}';
+        var asset_url = '{{ asset_url('') }}';
     //--></script>
 
     @stack('js')

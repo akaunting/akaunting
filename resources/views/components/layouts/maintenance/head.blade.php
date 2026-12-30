@@ -22,6 +22,7 @@
     <script type="text/javascript"><!--
         var url = '{{ url("/" . company_id()) }}';
         var app_url = '{{ config("app.url") }}';
+        var asset_url = '{{ asset_url('') }}';
     //--></script>
 
     @stack('js')

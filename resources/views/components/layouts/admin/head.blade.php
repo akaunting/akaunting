@@ -42,6 +42,7 @@
     <script type="text/javascript"><!--
         var url = '{{ url("/" . company_id()) }}';
         var app_url = '{{ config("app.url") }}';
+        var asset_url = '{{ asset_url('') }}';
         var aka_currency = {!! !empty($currency) ? json_encode($currency) : 'false' !!};
         var all_currencies = {!! !empty($currencies) ? json_encode($currencies) : '[]' !!};
     //--></script>

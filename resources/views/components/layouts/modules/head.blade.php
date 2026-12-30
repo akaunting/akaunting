@@ -62,6 +62,7 @@
         var url = '{{ url("/" . company_id()) }}';
         var app_home = '{{ route("apps.home.index") }}';
         var app_url = '{{ config("app.url") }}';
+        var asset_url = '{{ asset_url('') }}';
         var aka_currency = {!! !empty($currency) ? $currency : 'false' !!};
     //--></script>
 
