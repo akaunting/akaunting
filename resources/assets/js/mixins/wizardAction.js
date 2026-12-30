@@ -203,8 +203,22 @@ export default {
         },
 
         onFailError(error) {
-            this.error_field = error.response.data.errors;
+            // There is no response if the connection drops, and no field errors if the server fails
+            const data = error.response && error.response.data ? error.response.data : {};
+
+            this.error_field = data.errors || {};
             this.button_loading = false;
+
+            if (! data.errors) {
+                this.$notify({
+                    verticalAlign: 'bottom',
+                    horizontalAlign: 'left',
+                    message: this.translations.finish.error_message,
+                    timeout: 5000,
+                    icon: "error_outline",
+                    type: 'danger',
+                });
+            }
         }
     }
 }

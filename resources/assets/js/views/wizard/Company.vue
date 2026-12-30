@@ -215,9 +215,13 @@
                 let lang_split = document.documentElement.lang.split("-");
 
                 if (lang_split[0] !== 'en') {
-                    const lang = require(`flatpickr/dist/l10n/${lang_split[0]}.js`).default[lang_split[0]];
+                    // Some languages have no flatpickr file, the date is in English then
+                    try {
+                        const lang = require(`flatpickr/dist/l10n/${lang_split[0]}.js`).default[lang_split[0]];
 
-                    this.dateConfig.locale = lang;
+                        this.dateConfig.locale = lang;
+                    } catch (e) {
+                    }
                 }
             }
 
