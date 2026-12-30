@@ -31,6 +31,7 @@ use App\Traits\Sources;
 use App\Traits\Translations;
 use App\Utilities\Modules;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Akaunting\Module\Module;
 
 trait Import
@@ -562,7 +563,8 @@ trait Import
         $sample_file = config('import.' . $group . '.' . $type . '.sample_file');
 
         if (! empty($sample_file)) {
-            return url($sample_file);
+            // Modules give the whole path of their own files
+            return Str::startsWith($sample_file, 'modules/') ? asset($sample_file) : asset_url($sample_file);
         }
 
         $module = module($group);
