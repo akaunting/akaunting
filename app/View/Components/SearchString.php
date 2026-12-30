@@ -268,7 +268,7 @@ class SearchString extends Component
                 'enabled'   => true,
                 'symbol'    => [
                     'sign'  => '!=',
-                    'img'   => asset('public/img/tailwind_icons/not-equal.svg'),
+                    'img'   => asset_url('img/tailwind_icons/not-equal.svg'),
                 ],
                 'text'      => trans('general.isnot'),
             ],

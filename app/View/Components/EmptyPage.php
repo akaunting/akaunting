@@ -212,20 +212,20 @@ class EmptyPage extends Component
         }
 
         if (! empty($this->imageEmptyPage)) {
-            return asset($this->imageEmptyPage);
+            return $this->alias != 'core' ? module_asset($this->alias, $this->imageEmptyPage) : asset_url($this->imageEmptyPage);
         }
 
-        $path = 'public/img/empty_pages/' . $page . '.png';
+        $path = 'img/empty_pages/' . $page . '.png';
 
         if ($this->alias != 'core') {
             $path = 'modules/' . Str::studly($this->alias) . '/Resources/assets/img/empty-' . $page . '.png';
 
             if (! file_exists($path)) {
-                $path = 'public/img/empty_pages/default.png';
+                $path = 'img/empty_pages/default.png';
             }
         }
 
-        return asset($path);
+        return $this->alias != 'core' ? module_asset($this->alias, $path) : asset_url($path);
     }
 
     protected function getPermissionCreate($page, $group, $permissionCreate)
