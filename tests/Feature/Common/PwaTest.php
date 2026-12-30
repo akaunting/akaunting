@@ -12,7 +12,7 @@ class PwaTest extends FeatureTestCase
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('<link rel="manifest" href="' . url('manifest.json') . '">', false)
-            ->assertSee('navigator.serviceWorker.register("' . url('serviceworker.js') . '")', false);
+            ->assertSee('navigator.serviceWorker.register(', false);
     }
 
     public function testItShouldUseAStatusBarStyleOfApple()
@@ -61,8 +61,72 @@ class PwaTest extends FeatureTestCase
         $head = $this->getHead();
 
         $this->assertStringContainsString('href="http://localhost/manifest.json"', $head);
-        $this->assertStringContainsString('register("http://localhost/serviceworker.js")', $head);
+        $this->assertStringStartsWith('http://localhost/serviceworker.js?', $this->getServiceWorker());
         $this->assertStringContainsString('href="https://cdn.example.com/public/img/pwa/', $head);
+    }
+
+    public function testItShouldAskForTheOfflinePageAgainWithANewVersionOrLanguage()
+    {
+        app()->setLocale('tr-TR');
+
+        parse_str(parse_url($this->getServiceWorker(), PHP_URL_QUERY), $query);
+
+        $this->assertSame(['v' => version('short'), 'lang' => 'tr-TR'], $query);
+    }
+
+    public function testItShouldShowTheOfflinePageInTheLanguageOfTheAddress()
+    {
+        // The service worker has no session, so it says the language itself
+        $this->get('pwa/offline?lang=tr-TR')
+            ->assertOk()
+            ->assertSee('lang="tr-TR"', false)
+            ->assertSee(trans('errors.title.offline', [], 'tr-TR'))
+            ->assertSee(trans('errors.message.offline', [], 'tr-TR'));
+
+        $this->assertStringContainsString("'pwa/offline'", file_get_contents(base_path('serviceworker.js')));
+        $this->assertSame('/pwa/offline', route('pwa.offline', [], false));
+    }
+
+    public function testItShouldHaveNothingOfTheUserInTheOfflinePage()
+    {
+        $guest = $this->get('pwa/offline?lang=en-GB')->assertOk()->getContent();
+
+        $user = $this->loginAs()->get('pwa/offline?lang=en-GB')
+            ->assertOk()
+            ->assertDontSee($this->user->name)
+            ->assertDontSee($this->user->email)
+            ->assertDontSee(csrf_token())
+            ->getContent();
+
+        $this->assertSame($guest, $user);
+    }
+
+    public function testItShouldShowTheOfflinePageWithoutAnotherFile()
+    {
+        $page = $this->get('pwa/offline')->assertOk()->getContent();
+
+        preg_match_all('/(?:src|href|action)="([^"]*)"|url\(|@import/', $page, $addresses);
+
+        // The logo is in the page itself
+        $this->assertCount(1, $addresses[0]);
+        $this->assertStringStartsWith('data:image/svg+xml;base64,', $addresses[1][0]);
+    }
+
+    public function testItShouldHaveTheTextsOfTheOfflinePageInEveryLanguage()
+    {
+        foreach (glob(resource_path('lang/*/errors.php')) as $file) {
+            $texts = include $file;
+
+            $this->assertNotEmpty($texts['title']['offline'] ?? null, $file);
+            $this->assertNotEmpty($texts['message']['offline'] ?? null, $file);
+        }
+    }
+
+    protected function getServiceWorker(): string
+    {
+        preg_match("/serviceWorker\.register\('([^']*)'\)/", $this->getHead(), $matches);
+
+        return json_decode('"' . $matches[1] . '"');
     }
 
     protected function getHead(): string

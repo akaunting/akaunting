@@ -6,6 +6,7 @@ return [
         '403' => 'Oops! Forbidden Access',
         '404' => 'Oops! Page not found',
         '500' => 'Oops! Something went wrong',
+        'offline' => 'Þú ert ekki með nettengingu',
     ],
 
     'header' => [
@@ -18,6 +19,7 @@ return [
         '403' => 'You can not access this page.',
         '404' => 'We could not find the page you were looking for.',
         '500' => 'We will work on fixing that right away.',
+        'offline' => 'Athugaðu nettenginguna þína og reyndu aftur.',
     ],
 
 ];

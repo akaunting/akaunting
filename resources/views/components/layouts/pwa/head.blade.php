@@ -31,6 +31,6 @@
 
 <script type="text/javascript">
     if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register("{{ url('serviceworker.js') }}");
+        navigator.serviceWorker.register(@js(url('serviceworker.js?v=' . version('short') . '&lang=' . app()->getLocale())));
     }
 </script>

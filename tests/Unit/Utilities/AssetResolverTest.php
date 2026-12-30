@@ -187,23 +187,15 @@ class AssetResolverTest extends TestCase
 
     /**
      * The browser looks for these at the root of the address, so there is one for each web root.
-     *
-     * @dataProvider rootFiles
      */
-    public function testItShouldKeepTheRootFilesTheSameInBothEnvironments(string $file): void
+    public function testItShouldKeepTheRootFilesTheSameInBothEnvironments(): void
     {
-        $shared_hosting = file_get_contents(base_path($file));
-        $laravel_cloud = file_get_contents(public_path($file));
+        $shared_hosting = file_get_contents(base_path('manifest.json'));
+        $laravel_cloud = file_get_contents(public_path('manifest.json'));
 
         $this->assertStringContainsString('public/img/', $shared_hosting);
         $this->assertSame(str_replace('public/img/', 'img/', $shared_hosting), $laravel_cloud);
-    }
 
-    public static function rootFiles(): array
-    {
-        return [
-            'manifest'          => ['manifest.json'],
-            'service worker'    => ['serviceworker.js'],
-        ];
+        $this->assertFileEquals(base_path('serviceworker.js'), public_path('serviceworker.js'));
     }
 }
