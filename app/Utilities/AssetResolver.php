@@ -40,7 +40,10 @@ class AssetResolver
             throw new InvalidArgumentException('Invalid module alias: ' . $alias);
         }
 
-        return static::resolve('modules/' . Str::studly($alias) . '/Resources/assets/' . ltrim($path, '/'));
+        $folder = 'modules/' . Str::studly($alias) . '/Resources/assets/';
+
+        // Some modules give the whole path of their file, which has the folder already
+        return static::resolve($folder . ltrim(Str::after($path, $folder), '/'));
     }
 
     protected static function resolve(string $path): string

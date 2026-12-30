@@ -76,6 +76,7 @@ class AssetResolverTest extends TestCase
         $this->assertSame($expected, module_asset('offline-payments', 'js/offline-payments.min.js'));
         $this->assertSame($expected, module_asset('offline-payments', '/js/offline-payments.min.js'));
         $this->assertSame($expected, module_asset('OfflinePayments', 'js/offline-payments.min.js'));
+        $this->assertSame($expected, module_asset('offline-payments', 'modules/OfflinePayments/Resources/assets/js/offline-payments.min.js'));
     }
 
     public function testItShouldFindTheNestedFilesOfAModule(): void
