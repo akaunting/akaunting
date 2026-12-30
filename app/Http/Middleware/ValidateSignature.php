@@ -50,19 +50,32 @@ class ValidateSignature
      */
     public function hasCorrectSignature(Request $request, $absolute = true)
     {
-        $url = $absolute ? $request->url() : '/' . $request->path();
+        $urls = $absolute ? [$request->url(), $this->getAppUrl($request)] : ['/' . $request->path()];
 
-        $original = rtrim($url . '?' . Arr::query(
+        $query = Arr::query(
             Arr::only($request->query(), ['company_id'])
         ) . Arr::query(
             Arr::only($request->query(), ['expires'])
-        ), '?');
+        );
 
-        $signature = hash_hmac('sha256', $original, call_user_func(function () {
-            return config('app.key');
-        }));
+        foreach ($urls as $url) {
+            $signature = hash_hmac('sha256', rtrim($url . '?' . $query, '?'), config('app.key'));
 
-        return hash_equals($signature, (string) $request->query('signature', ''));
+            if (hash_equals($signature, (string) $request->query('signature', ''))) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * The address of the same page under APP_URL, which the links made in the queue are signed
+     * with. The site may be opened with another one, like https or without www.
+     */
+    protected function getAppUrl(Request $request): string
+    {
+        return rtrim(rtrim((string) config('app.url'), '/') . $request->getPathInfo(), '/');
     }
 
     /**
