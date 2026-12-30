@@ -277,6 +277,27 @@ class InvoicesTest extends FeatureTestCase
         $this->assertDatabaseHas('documents', ['document_number' => $request['document_number'], 'status' => 'sent']);
     }
 
+    public function testItShouldReturnTheTextsOfTheInvoiceThroughApi()
+    {
+        $texts = [
+            'title' => 'Tax Invoice',
+            'subheading' => 'Main office',
+            'notes' => 'Thank you',
+            'footer' => 'Payable within 30 days',
+        ];
+
+        $request = array_merge($this->getRequest(), $texts, ['status' => 'sent']);
+
+        $response = $this->api()
+            ->postJson(route('api.documents.store', ['search' => 'type:invoice']), $request)
+            ->assertStatus(201);
+
+        $this->api()
+            ->getJson(route('api.documents.show', [$response->json('data.id'), 'search' => 'type:invoice']))
+            ->assertOk()
+            ->assertJson(['data' => $texts]);
+    }
+
     public function testItShouldKeepOnlyThePaidStatusAnInvoiceHasThroughApi()
     {
         $request = array_merge($this->getRequest(), ['status' => 'sent']);
