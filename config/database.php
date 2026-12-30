@@ -185,6 +185,7 @@ return [
         'default' => [
             'url' => env('REDIS_URL'),
             'host' => env('REDIS_HOST', '127.0.0.1'),
+            'username' => env('REDIS_USERNAME'),
             'password' => env('REDIS_PASSWORD'),
             'port' => env('REDIS_PORT', '6379'),
             'database' => env('REDIS_DB', '0'),
@@ -193,6 +194,7 @@ return [
         'cache' => [
             'url' => env('REDIS_CACHE_URL', env('REDIS_URL')),
             'host' => env('REDIS_CACHE_HOST', env('REDIS_HOST', '127.0.0.1')),
+            'username' => env('REDIS_CACHE_USERNAME', env('REDIS_USERNAME')),
             'password' => env('REDIS_CACHE_PASSWORD', env('REDIS_PASSWORD', null)),
             'port' => env('REDIS_CACHE_PORT', env('REDIS_PORT', '6379')),
             'database' => env('REDIS_CACHE_DB', '1'),
@@ -201,6 +203,7 @@ return [
         'queue' => [
             'url' => env('REDIS_QUEUE_URL', env('REDIS_URL')),
             'host' => env('REDIS_QUEUE_HOST', env('REDIS_HOST', '127.0.0.1')),
+            'username' => env('REDIS_QUEUE_USERNAME', env('REDIS_USERNAME')),
             'password' => env('REDIS_QUEUE_PASSWORD', env('REDIS_PASSWORD', null)),
             'port' => env('REDIS_QUEUE_PORT', env('REDIS_PORT', '6379')),
             'database' => env('REDIS_QUEUE_DB', env('REDIS_DB', '0')),
@@ -209,6 +212,7 @@ return [
         'session' => [
             'url' => env('REDIS_SESSION_URL', env('REDIS_URL')),
             'host' => env('REDIS_SESSION_HOST', env('REDIS_HOST', '127.0.0.1')),
+            'username' => env('REDIS_SESSION_USERNAME', env('REDIS_USERNAME')),
             'password' => env('REDIS_SESSION_PASSWORD', env('REDIS_PASSWORD', null)),
             'port' => env('REDIS_SESSION_PORT', env('REDIS_PORT', '6379')),
             'database' => env('REDIS_SESSION_DB', env('REDIS_DB', '0')),
