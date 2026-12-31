@@ -20,7 +20,7 @@
 
                         <x-form.group.text name="smtp_username" label="{{ trans('settings.email.smtp.username') }}" value="{{ setting('email.smtp_username') }}" ::disabled="email.smtpUsername" not-required />
 
-                        <x-form.group.password name="smtp_password" label="{{ trans('settings.email.smtp.password') }}" value="{{ setting('email.smtp_password') }}" ::disabled="email.smtpPassword" not-required />
+                        <x-form.group.password name="smtp_password" label="{{ trans('settings.email.smtp.password') }}" :value="setting('email.smtp_password')" ::disabled="email.smtpPassword" not-required />
 
                         <x-form.group.select name="smtp_encryption" label="{{ trans('settings.email.smtp.encryption') }}" :options="['' => trans('settings.email.smtp.none'), 'ssl' => 'SSL', 'tls' => 'TLS']" :selected="setting('email.smtp_encryption', null)" v-disabled="email.smtpEncryption" not-required />
                     </x-slot>

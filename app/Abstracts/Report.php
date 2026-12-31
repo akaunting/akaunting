@@ -499,6 +499,17 @@ abstract class Report
                 default     => $start->addMonth(),
             };
         }
+
+        // The period of the end date, which the whole periods counted from the start date miss when it starts later in its period
+        $date = $this->getPeriodicDate($end, $period, $this->year);
+
+        if (($date !== '') && ! in_array($date, $this->dates, true)) {
+            $this->dates[] = $date;
+
+            foreach ($this->tables as $table_key => $table_name) {
+                $this->footer_totals[$table_key][$date] = 0;
+            }
+        }
     }
 
     public function setFilters()

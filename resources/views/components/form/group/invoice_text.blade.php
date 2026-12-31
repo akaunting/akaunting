@@ -48,9 +48,9 @@
         title="{!! $label !!}"
 
         @if (isset($attributes['placeholder']))
-        placeholder="{{ $attributes['placeholder'] }}"
+        placeholder="{!! escape_vue($attributes['placeholder'], false) !!}"
         @else
-        placeholder="{{ trans('general.form.select.field', ['field' => $label]) }}"
+        placeholder="{!! escape_vue(trans('general.form.select.field', ['field' => $label]), false) !!}"
         @endif
 
         name="{{ $name }}"
@@ -172,7 +172,7 @@
         @if ($option->id == 'custom')
             <div class="col-span-3" v-if="{{ $attributes['input-name'] }}">
                 <div class="h-6"></div>
-                <x-form.group.text name="{{ $attributes['input-name'] }}" value="{{ $attributes['input-value'] }}" />
+                <x-form.group.text name="{{ $attributes['input-name'] }}" :value="$attributes['input-value']" />
             </div>
         @endif
     @endforeach

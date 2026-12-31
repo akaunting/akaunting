@@ -109,6 +109,8 @@
 </template>
 
 <script>
+import { assetUrl } from './../../plugins/functions';
+
 export default {
   name: 'Card',
   props: {
@@ -131,8 +133,8 @@ export default {
       dinersCardPlaceholder: '#### ###### ####',
       defaultCardPlaceholder: '#### #### #### ####',
       currentPlaceholder: '',
-      chip_src: app_url + '/public/img/credit_card/chip.png',
-      card_type_src: app_url + '/public/img/credit_card/',
+      chip_src: assetUrl('img/credit_card/chip.png'),
+      card_type_src: assetUrl('img/credit_card/'),
     }
   },
   watch: {

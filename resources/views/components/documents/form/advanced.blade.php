@@ -42,6 +42,7 @@
                     :selected="$template"
                     option-style="height: 6rem;"
                     form-group-class="sm:col-span-4"
+                    not-required
                 >
                     <template #option="{option}">
                         <span class="w-full flex h-16 items-center">
@@ -56,7 +57,7 @@
             @endif
 
             @if (! $hideBackgroundColor)
-                <x-form.group.color name="color" label="{{ trans('general.color') }}" :value="$backgroundColor" form-group-class="sm:col-span-4" />
+                <x-form.group.color name="color" label="{{ trans('general.color') }}" :value="$backgroundColor" form-group-class="sm:col-span-4" not-required />
             @endif
         </div>
     </x-slot>

@@ -4,5 +4,5 @@
         $textColor,
     ])
 >
-    {{ $textStatus }}
+    {!! escape_vue($textStatus, false) !!}
 </span>

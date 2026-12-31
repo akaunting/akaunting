@@ -45,7 +45,7 @@
         <x-form.input.textarea
             name="{{ $name }}"
             id="{{ $id }}"
-            value="{{ $value }}"
+            value="{!! escape_vue($value, false) !!}"
             placeholder="{{ $placeholder }}"
             rows="{{ $rows }}"
             :disabled="$disabled"

@@ -13,7 +13,7 @@
         {!! $slot !!}
     @else
         <a href="{{ $href }}">
-            {{ $name }}
+            {!! escape_vue($name, false) !!}
         </a>
     @endif
 </li>

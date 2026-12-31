@@ -81,20 +81,18 @@ class Transaction extends FormRequest
     public function withValidator($validator)
     {
         if ($validator->errors()->count()) {
-            $paid_at = Date::parse($this->request->get('paid_at'))->format('Y-m-d');
+            foreach (['paid_at', 'recurring_started_at', 'recurring_limit_date'] as $field) {
+                $value = $this->request->get($field);
 
-            $this->request->set('paid_at', $paid_at);
+                if (empty($value) || ! is_string($value)) {
+                    continue;
+                }
 
-            if ($this->request->get('recurring_started_at')) {
-                $recurring_started_at = Date::parse($this->request->get('recurring_started_at'))->format('Y-m-d');
-
-                $this->request->set('recurring_started_at', $recurring_started_at);
-            }
-
-            if ($this->request->get('recurring_limit_date')) {
-                $recurring_limit_date = Date::parse($this->request->get('recurring_limit_date'))->format('Y-m-d');
-
-                $this->request->set('recurring_limit_date', $recurring_limit_date);
+                try {
+                    $this->request->set($field, Date::parse($value)->format('Y-m-d'));
+                } catch (\Throwable $e) {
+                    continue;
+                }
             }
         }
     }

@@ -43,7 +43,7 @@ class Money
 
             $money_format = $request->get($parameter);
 
-            if (! preg_match("/^(?=.*?[0-9])[0-9.,]+$/", $money_format)) {
+            if (! is_scalar($money_format) || ! preg_match("/^(?=.*?[0-9])[0-9.,]+$/", $money_format)) {
                 continue;
             }
 
@@ -78,13 +78,19 @@ class Money
                         continue;
                     }
 
-                    if (!preg_match("/^(?=.*?[0-9])[0-9.,]+$/", $item['price'])) {
+                    if (! is_scalar($item['price']) || ! preg_match("/^(?=.*?[0-9])[0-9.,]+$/", $item['price'])) {
                         continue;
                     }
 
                     $amount = $item['price'];
 
-                    if (strpos($item['price'], currency($currency_code)->getSymbol()) !== false) {
+                    try {
+                        $symbol = currency($currency_code)->getSymbol();
+                    } catch (InvalidArgumentException | OutOfBoundsException | UnexpectedValueException $e) {
+                        $symbol = null;
+                    }
+
+                    if ($symbol !== null && strpos($item['price'], $symbol) !== false) {
                         $amount = $this->getAmount($item['price'], $currency_code);
                     }
 

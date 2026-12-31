@@ -24,7 +24,7 @@
 
         <div class="flex flex-row lg:flex-col gap-x-1">
             @can('delete-common-uploads')
-                <x-link href="javascript:void();" id="remove-{{ $column_name }}" @click="onDeleteFile('{{ $file->id }}', '{{ route('uploads.destroy', $file->id) }}', '{{ trans('general.title.delete', ['type' => $column_name]) }}', '{{ trans('general.delete_confirm', ['name' => $file->basename, 'type' => $column_name]) }} ', '{{ trans('general.cancel') }}', '{{ trans('general.delete') }}')" type="button" class="group" override="class">
+                <x-link href="javascript:void();" id="remove-{{ $column_name }}" @click="onDeleteFile('{{ $file->id }}', '{{ route('uploads.destroy', $file->id) }}', {{ json_encode(trans('general.title.delete', ['type' => $column_name])) }}, {{ json_encode(trans('general.delete_confirm', ['name' => $file->basename, 'type' => $column_name])) }}, {{ json_encode(trans('general.cancel')) }}, {{ json_encode(trans('general.delete')) }})" type="button" class="group" override="class">
                     <span class="material-icons-outlined text-base text-gray-300 px-1.5 py-1 rounded-lg group-hover:bg-gray-100">delete</span>
                 </x-link>
 

@@ -9,6 +9,7 @@ class Str
 {
     public static function getInitials($value, $length = 2)
     {
+        $value = IStr::squish((string) $value);
         $words = new Collection(explode(' ', $value));
 
         // if name contains single word, use first N character
@@ -18,7 +19,9 @@ class Str
             $initial = static::getInitialFromMultipleWords($words, $length);
         }
 
-        $initial = strtoupper($initial);
+        // mb_strtoupper via IStr: strtoupper() is byte-wise and leaves
+        // non-ASCII initials (é, ü, Greek, Cyrillic) lowercase.
+        $initial = IStr::upper($initial);
 
         if (language()->direction() == 'rtl') {
             $initial = collect(mb_str_split($initial))->reverse()->implode('');

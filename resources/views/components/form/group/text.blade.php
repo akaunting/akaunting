@@ -42,7 +42,7 @@
             <x-form.input.text
                 name="{{ $name }}"
                 id="{{ $id }}"
-                value="{{ $value }}"
+                value="{!! escape_vue($value, false) !!}"
                 placeholder="{!! $placeholder !!}"
                 disabled="{{ $disabled }}"
                 v-model="{{ !empty($attributes['v-model']) ? $attributes['v-model'] : (!empty($attributes['data-field']) ? 'form.' . $attributes['data-field'] . '.' . $name : 'form.' . $name) }}"

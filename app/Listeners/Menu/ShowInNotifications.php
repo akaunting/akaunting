@@ -24,10 +24,13 @@ class ShowInNotifications
             return;
         }
 
-        static $notifications;
+        // The menu and the Livewire component build the list in the same request, so it is kept for the request only: a
+        // static would carry one user's list, with notifications that may be gone, into the next request of a long
+        // running process (queue worker, Octane, tests)
+        $key = 'akaunting.menu.notifications.' . user()->id;
 
-        if (! empty($notifications)) {
-            $event->notifications->notifications = $notifications;
+        if (request()->attributes->has($key)) {
+            $event->notifications->notifications = request()->attributes->get($key);
 
             return;
         }
@@ -102,6 +105,8 @@ class ShowInNotifications
         foreach (user()->unreadNotifications as $unreadNotification) {
             $notifications->push($unreadNotification);
         }
+
+        request()->attributes->set($key, $notifications);
 
         $event->notifications->notifications = $notifications;
     }

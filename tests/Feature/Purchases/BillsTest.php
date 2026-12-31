@@ -38,7 +38,8 @@ class BillsTest extends FeatureTestCase
 
     public function testItShouldShowTheAmountDueInTheListPreview()
     {
-        $bill = $this->dispatch(new CreateDocument($this->getRequest()));
+        // The factory picks a random status, and a paid bill accepts no more payments
+        $bill = $this->dispatch(new CreateDocument(Document::factory()->bill()->items()->received()->raw()));
 
         $this->dispatch(new CreateBankingDocumentTransaction($bill, [
             'type' => Transaction::EXPENSE_TYPE,

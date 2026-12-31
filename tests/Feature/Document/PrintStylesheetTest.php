@@ -11,8 +11,13 @@ use Tests\Feature\FeatureTestCase;
  */
 class PrintStylesheetTest extends FeatureTestCase
 {
-    public function testItShouldInlineThePrintStylesheet(): void
+    /**
+     * @dataProvider assetPrefixes
+     */
+    public function testItShouldInlineThePrintStylesheet(string $prefix): void
     {
+        config(['app.asset_prefix' => $prefix]);
+
         $invoice = Document::factory()->invoice()->create([
             'company_id' => $this->company->id,
         ]);
@@ -21,6 +26,15 @@ class PrintStylesheetTest extends FeatureTestCase
             ->get(route('invoices.print', $invoice->id))
             ->assertOk()
             ->assertSee('.print-content {', false)
-            ->assertDontSee('public/css/print.css', false);
+            ->assertDontSee('css/print.css', false)
+            ->assertSee(asset_url('img/favicon.ico'), false);
+    }
+
+    public static function assetPrefixes(): array
+    {
+        return [
+            'shared hosting' => ['public'],
+            'public web root' => [''],
+        ];
     }
 }

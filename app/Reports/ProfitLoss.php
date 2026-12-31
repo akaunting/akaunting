@@ -321,9 +321,13 @@ class ProfitLoss extends Report
     {
         switch ($this->getPeriod()) {
             case 'yearly':
+                // Counted to the end of the labelled year, so a financial year yet to start is not taken for the one before
+                $year_end = Date::createFromFormat('!Y', trim($date))->endOfYear();
+                $financial_year = $this->getFinancialYear($year_end->year, $year_end);
+
                 $range = [
-                    trim($date) . '-01-01',
-                    trim($date) . '-12-31',
+                    $financial_year->getStartDate()->format('Y-m-d'),
+                    $financial_year->getEndDate()->format('Y-m-d'),
                 ];
 
                 break;
@@ -372,7 +376,8 @@ class ProfitLoss extends Report
 
         foreach ($formats as $format) {
             try {
-                return Date::createFromFormat($format, $value);
+                // The ! resets what the format has not, else "Feb 2026" takes the day of today and is March on the 31st
+                return Date::createFromFormat('!' . $format, $value);
             } catch (\Throwable $e) {
                 // Try the next format.
             }

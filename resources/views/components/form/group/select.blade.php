@@ -32,7 +32,7 @@
 
         title="{!! $label !!}"
 
-        placeholder="{{ $placeholder }}"
+        placeholder="{!! escape_vue($placeholder, false) !!}"
 
         name="{{ $name }}"
 
@@ -93,7 +93,7 @@
         @if (! empty($addNew))
         :add-new="{{ json_encode([
             'status' => true,
-            'text' => isset($attributes['add-new-text']) ? $attributes['add-new-text'] : trans('general.title.new', ['type' => $label ?? '']),
+            'text' => isset($attributes['add-new-text']) ? $attributes['add-new-text'] : trans('general.title.new', ['type' => html_entity_decode((string) ($label ?? ''), ENT_QUOTES)]),
             'path' => isset($attributes['path']) ? $attributes['path']: false,
             'type' => isset($attributes['type']) ? $attributes['type'] : 'modal',
             'field' => [

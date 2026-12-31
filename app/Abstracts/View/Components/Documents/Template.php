@@ -297,7 +297,7 @@ abstract class Template extends Component
             return $backgroundColor;
         }
 
-        if (! empty($this->document) && $this->document->color !== '') {
+        if (! empty($this->document) && ! empty($this->document->color)) {
             return $this->getHexCodeOfTailwindClass($this->document->color);
         }
 

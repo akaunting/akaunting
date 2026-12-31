@@ -8,6 +8,7 @@ use App\Jobs\Banking\CreateTransfer;
 use App\Jobs\Common\CreateContact;
 use App\Jobs\Common\CreateItem;
 use App\Jobs\Document\CreateDocument;
+use App\Models\Banking\Account;
 use App\Models\Common\Contact;
 use App\Models\Banking\Transfer;
 use App\Models\Document\Document;
@@ -28,6 +29,57 @@ class OutputEscapingTest extends FeatureTestCase
         // An already escaped value is kept as it is when asked
         $this->assertSame('Smith &amp; Co', escape_html('Smith &amp; Co', false));
         $this->assertSame('', escape_html(null));
+    }
+
+    /**
+     * The modals are compiled by Vue from a string, which reads &#39; but not the &#039; of PHP, so a
+     * name like "Ali's account" was shown, and saved by the forms, with the entity in it.
+     */
+    public function testItShouldSendTheApostrophesOfAModalAsVueReadsThem()
+    {
+        $account = Account::factory()->enabled()->create(['name' => "Ali's account"]);
+
+        $html = $this->loginAs()
+            ->getJson(route('modals.accounts.create'))
+            ->assertOk()
+            ->json('html');
+
+        $this->assertStringNotContainsString('&#039;', $html);
+
+        $invoice = $this->dispatch(new CreateDocument(Document::factory()->invoice()->items()->sent()->raw()));
+
+        $html = $this->loginAs()
+            ->getJson(route('modals.documents.document.transactions.create', $invoice->id))
+            ->assertOk()
+            ->json('html');
+
+        $this->assertStringContainsString('Ali&#39;s account', $html);
+        $this->assertStringNotContainsString('&#039;', $html);
+
+        // A value the view escapes is not escaped again by the component
+        setting(['company.name' => "Ali's company"]);
+        setting()->save();
+
+        $html = $this->loginAs()
+            ->getJson(route('modals.companies.edit', company_id()))
+            ->assertOk()
+            ->json('html');
+
+        $this->assertStringContainsString('value="Ali&#39;s company"', $html);
+    }
+
+    public function testItShouldEscapeTheTitleGivenToAComponentOnce()
+    {
+        // Loaded before the line is replaced, so the other lines of the file stay
+        trans('general.general');
+
+        app('translator')->addLines(['general.general' => "Seller's details"], 'en-GB');
+
+        $this->loginAs()
+            ->get(route('currencies.create'))
+            ->assertOk()
+            ->assertSee('Seller&#39;s details', false)
+            ->assertDontSee('Seller&amp;#39;s details', false);
     }
 
     public function testItShouldEscapeTheNameInTheMessageOfADisabledTax()

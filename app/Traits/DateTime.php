@@ -363,14 +363,13 @@ trait DateTime
 
         switch ($period) {
             case 'yearly':
-                $financial_year = $this->getFinancialYear($year, $date);
+                // Named after the financial year that holds the date, so each year of a longer date filter has its own
+                $financial_start = $this->getFinancialStartOf($date);
 
-                if ($date->greaterThanOrEqualTo($financial_year->getStartDate()) && $date->lessThanOrEqualTo($financial_year->getEndDate())) {
-                    if (setting('localisation.financial_denote') == 'begins') {
-                        $formatted_date = $financial_year->copy()->getStartDate()->format($this->getYearlyDateFormat());
-                    } else {
-                        $formatted_date = $financial_year->copy()->getEndDate()->format($this->getYearlyDateFormat());
-                    }
+                if (setting('localisation.financial_denote') == 'begins') {
+                    $formatted_date = $financial_start->format($this->getYearlyDateFormat());
+                } else {
+                    $formatted_date = $financial_start->copy()->addYear()->subDay()->format($this->getYearlyDateFormat());
                 }
 
                 break;

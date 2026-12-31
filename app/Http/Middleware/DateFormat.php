@@ -38,14 +38,20 @@ class DateFormat
             foreach ($fields as $field) {
                 $date = $request->get($field);
 
-                if (empty($date)) {
+                if (empty($date) || ! is_string($date)) {
                     continue;
                 }
 
-                if (Date::parse($date)->format('H:i:s') == '00:00:00') {
-                    $new_date = Date::parse($date)->format('Y-m-d') . ' ' . Date::now()->format('H:i:s');
+                try {
+                    $parsed = Date::parse($date);
+                } catch (\Throwable $e) {
+                    continue;
+                }
+
+                if ($parsed->format('H:i:s') == '00:00:00') {
+                    $new_date = $parsed->format('Y-m-d') . ' ' . Date::now()->format('H:i:s');
                 } else {
-                    $new_date = Date::parse($date)->toDateTimeString();
+                    $new_date = $parsed->toDateTimeString();
                 }
 
                 $request->request->set($field, $new_date);

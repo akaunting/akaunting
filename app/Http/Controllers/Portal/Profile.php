@@ -52,7 +52,7 @@ class Profile extends Controller
         }
 
         // Update user
-        $user->update($request->input());
+        $user->update($request->only(['name', 'email', 'password', 'locale']));
 
         // Upload picture
         if ($request->file('picture')) {

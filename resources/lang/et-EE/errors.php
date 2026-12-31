@@ -6,6 +6,7 @@ return [
         '403'       => 'Oih! Juurdepääs on keelatud.',
         '404'       => 'Oih! Lehte ei leitud.',
         '500'       => 'Oih! Midagi läks valesti.',
+        'offline'   => 'Internetiühendus puudub',
     ],
 
     'header' => [
@@ -18,6 +19,7 @@ return [
         '403'       => 'Juurdepääs sellele lehele puudub.',
         '404'       => 'Soovitud lehte ei leitud.',
         '500'       => 'Tegeleme parandustöödega.',
+        'offline'   => 'Palun kontrollige internetiühendust ja proovige uuesti.',
         'record'    => 'Otsitavat kirjet ei leitud.',
     ],
 ];

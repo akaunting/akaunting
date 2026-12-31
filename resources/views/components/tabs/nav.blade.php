@@ -13,6 +13,6 @@
     @if ($slot->isNotEmpty())
         {!! $slot !!}
     @else
-        {{ $name }}
+        {!! escape_vue($name, false) !!}
     @endif
 </li>

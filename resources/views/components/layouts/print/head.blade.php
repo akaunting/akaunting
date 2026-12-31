@@ -15,7 +15,7 @@
     <base href="{{ config('app.url') . '/' }}">
 
     <!-- Favicon -->
-    <link rel="icon" href="{{ asset('public/img/favicon.ico') }}" type="image/png">
+    <link rel="icon" href="{{ asset_url('img/favicon.ico') }}" type="image/png">
 
     <!-- Css -->
     <style type="text/css">
@@ -27,7 +27,7 @@
         @font-face {
             font-family: 'Firefly Sung';
             font-weight: 'normal';
-            src: url('{{ asset("/public/css/fonts/firefly_sung_normal.ttf") }}') format("truetype");
+            src: url('{{ asset_url("css/fonts/firefly_sung_normal.ttf") }}') format("truetype");
         }
 
         * {
@@ -39,7 +39,7 @@
         @font-face {
             font-family: 'Noto Sans Arabic';
             font-weight: normal;
-            src: url('{{ asset("/public/css/fonts/NotoSansArabic.ttf") }}') format("truetype");
+            src: url('{{ asset_url("css/fonts/NotoSansArabic.ttf") }}') format("truetype");
         }
 
         * {

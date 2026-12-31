@@ -7,6 +7,7 @@ return [
 Ups! Prepovedan dostop',
         '404'       => 'Ups! Stran ni najdena',
         '500'       => 'Ups! Prišlo je do napake',
+        'offline'   => 'Niste povezani z internetom',
     ],
 
     'header' => [
@@ -19,6 +20,7 @@ Ups! Prepovedan dostop',
         '403'       => 'Do te strani ne morete dostopati.',
         '404'       => 'Nismo mogli najti strani, ki ste jo iskali.',
         '500'       => 'To bomo popravili takoj.',
+        'offline'   => 'Prosimo, preverite internetno povezavo in poskusite znova.',
         'record'    => 'Iskani zapis ni bilo mogoče najti.',
         'amount'    => 'Ta stran vsebuje neveljavne zneske! Prosimo, kontaktirajte skrbnika sistema.',
     ],

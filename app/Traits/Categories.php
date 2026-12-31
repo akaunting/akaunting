@@ -340,8 +340,19 @@ trait Categories
      */
     public function getNextCategoryCode()
     {
-        return Category::isNotSubCategory()->getWithoutChildren(['code'])->reject(function ($category) {
+        $categories = Category::withSubCategory()->getWithoutChildren(['code', 'parent_id']);
+
+        $code = $categories->whereNull('parent_id')->reject(function ($category) {
             return !preg_match('/^[0-9]+$/', (string) $category->code);
         })->max('code') + 1;
+
+        // Sub categories do not move the numbering on, but their codes are taken too
+        $taken = $categories->keyBy('code');
+
+        while ($taken->has($code)) {
+            $code++;
+        }
+
+        return $code;
     }
 }

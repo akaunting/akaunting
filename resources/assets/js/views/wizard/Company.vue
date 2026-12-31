@@ -170,6 +170,10 @@
                 type: [Object, Array],
             },
 
+            currencies: {
+                type: [Object, Array],
+            },
+
             translations: {
                 type: [Object, Array],
             },
@@ -215,9 +219,13 @@
                 let lang_split = document.documentElement.lang.split("-");
 
                 if (lang_split[0] !== 'en') {
-                    const lang = require(`flatpickr/dist/l10n/${lang_split[0]}.js`).default[lang_split[0]];
+                    // Some languages have no flatpickr file, the date is in English then
+                    try {
+                        const lang = require(`flatpickr/dist/l10n/${lang_split[0]}.js`).default[lang_split[0]];
 
-                    this.dateConfig.locale = lang;
+                        this.dateConfig.locale = lang;
+                    } catch (e) {
+                    }
                 }
             }
 
@@ -388,6 +396,7 @@
                 })
                 .then((response) => {
                     this.onSuccessMessage(response);
+                    this.onAddCurrency(response.data.data);
 
                     this.$router.push("/wizard/currencies");
                     this.button_loading_company = false;
@@ -397,6 +406,21 @@
 
                     this.button_loading_company = false;
                 }, this);
+            },
+
+            // The currency of the country, which the server makes the default one
+            onAddCurrency(currency) {
+                if (! currency) {
+                    return;
+                }
+
+                this.currencies.forEach((item) => {
+                    item.default = false;
+                });
+
+                const index = this.currencies.findIndex((item) => item.id == currency.id);
+
+                this.currencies.splice(index < 0 ? this.currencies.length : index, 1, currency);
             },
 
             next() {

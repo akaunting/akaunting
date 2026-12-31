@@ -6,6 +6,7 @@ return [
         '403'       => 'Uuups! Zabranjen pristup',
         '404'       => 'Stranica nije pronađena',
         '500'       => 'Ops ... nešto je pošlo po zlu',
+        'offline'   => 'Niste povezani na internet',
     ],
 
     'header' => [
@@ -18,6 +19,7 @@ return [
         '403'       => 'Ne možete pristupiti ovoj stranici',
         '404'       => 'Ne možemo pronaći stranicu koju ste zatražili.',
         '500'       => 'Poradićemo na tome čim prije.',
+        'offline'   => 'Molimo provjerite internet vezu i pokušajte ponovo.',
         'record'    => 'Ne možemo pronaći podatak koju ste zatražili.',
     ],
 ];

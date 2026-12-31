@@ -193,23 +193,18 @@ class Document extends FormRequest
     public function withValidator($validator)
     {
         if ($validator->errors()->count()) {
-            // Set date
-            $issued_at = Date::parse($this->request->get('issued_at'))->format('Y-m-d');
-            $due_at = Date::parse($this->request->get('due_at'))->format('Y-m-d');
+            foreach (['issued_at', 'due_at', 'recurring_started_at', 'recurring_limit_date'] as $field) {
+                $value = $this->request->get($field);
 
-            $this->request->set('issued_at', $issued_at);
-            $this->request->set('due_at', $due_at);
+                if (empty($value) || ! is_string($value)) {
+                    continue;
+                }
 
-            if ($this->request->has('recurring_started_at')) {
-                $recurring_started_at = Date::parse($this->request->get('recurring_started_at'))->format('Y-m-d');
-
-                $this->request->set('recurring_started_at', $recurring_started_at);
-            }
-
-            if ($this->request->has('recurring_limit_date')) {
-                $recurring_limit_date = Date::parse($this->request->get('recurring_limit_date'))->format('Y-m-d');
-
-                $this->request->set('recurring_limit_date', $recurring_limit_date);
+                try {
+                    $this->request->set($field, Date::parse($value)->format('Y-m-d'));
+                } catch (\Throwable $e) {
+                    continue;
+                }
             }
         }
     }

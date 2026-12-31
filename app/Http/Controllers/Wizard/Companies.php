@@ -4,13 +4,16 @@ namespace App\Http\Controllers\Wizard;
 
 use App\Abstracts\Http\Controller;
 use App\Http\Requests\Wizard\Company as Request;
+use App\Jobs\Setting\UpdateDefaultCurrency;
 use App\Models\Common\Company;
+use App\Models\Setting\Currency;
+use App\Traits\Currencies;
 use App\Traits\Uploads;
 use Illuminate\Support\Str;
 
 class Companies extends Controller
 {
-    use Uploads;
+    use Currencies, Uploads;
 
     /**
      * Instantiate a new controller instance.
@@ -49,6 +52,8 @@ class Companies extends Controller
         $company = Company::find(company_id());
 
         $fields = $request->all();
+
+        $has_country = ! empty(setting('company.country'));
 
         $skip_keys = ['company_id', '_method', '_token', '_prefix'];
         $file_keys = ['company.logo'];
@@ -128,12 +133,44 @@ class Companies extends Controller
         // Save all settings
         setting()->save();
 
+        $currency = $has_country ? null : $this->updateDefaultCurrency($request->get('country'));
+
         return response()->json([
             'status' => null,
             'success' => true,
             'error' => false,
             'message' => trans('messages.success.updated', ['type' => trans_choice('general.companies', 2)]),
-            'data' => null,
+            'data' => $currency,
         ]);
+    }
+
+    /**
+     * Use the currency of the selected country instead of the one of the installation.
+     */
+    protected function updateDefaultCurrency($country): ?Currency
+    {
+        // Any other currency is a choice of the user
+        if (default_currency() != 'USD') {
+            return null;
+        }
+
+        $code = $this->getCountryCurrency($country);
+
+        if (empty($code) || ($code == 'USD')) {
+            return null;
+        }
+
+        // The company is saved already, it keeps its currency if this is not allowed
+        $response = $this->ajaxDispatch(new UpdateDefaultCurrency($code));
+
+        if (! $response['success']) {
+            return null;
+        }
+
+        $currency = $response['data'];
+
+        $currency->default = true;
+
+        return $currency;
     }
 }

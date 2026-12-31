@@ -15,17 +15,17 @@
     <base href="{{ config('app.url') . '/' }}">
 
     <!-- Favicon -->
-    <link rel="icon" href="{{ asset('public/img/favicon.ico') }}" type="image/png">
+    <link rel="icon" href="{{ asset_url('img/favicon.ico') }}" type="image/png">
 
     <!--Icons-->
-    <link rel="stylesheet" href="{{ asset('public/css/fonts/material-icons/style.css?v=' . version('short')) }}" type="text/css">
+    <link rel="stylesheet" href="{{ asset_url('css/fonts/material-icons/style.css?v=' . version('short')) }}" type="text/css">
 
      <!-- Font -->
-    <link rel="stylesheet" href="{{ asset('public/vendor/quicksand/css/quicksand.css?v=' . version('short')) }}" type="text/css">
+    <link rel="stylesheet" href="{{ asset_url('vendor/quicksand/css/quicksand.css?v=' . version('short')) }}" type="text/css">
 
     <!-- Css -->
-    <link rel="stylesheet" href="{{ asset('public/css/element.css?v=' . version('short')) }}" type="text/css">
-    <link rel="stylesheet" href="{{ asset('public/css/app.css?v=' . version('short')) }}" type="text/css">
+    <link rel="stylesheet" href="{{ asset_url('css/element.css?v=' . version('short')) }}" type="text/css">
+    <link rel="stylesheet" href="{{ asset_url('css/app.css?v=' . version('short')) }}" type="text/css">
 
     @stack('css')
 
@@ -36,6 +36,7 @@
     <script type="text/javascript"><!--
         var url = '{{ url("/" . company_id()) }}';
         var app_url = '{{ config("app.url") }}';
+        var asset_url = '{{ asset_url('') }}';
         var aka_currency = {!! !empty($currency) ? $currency : 'false' !!};
         var all_currencies = {!! !empty($currencies) ? $currencies : '[]' !!};
     //--></script>

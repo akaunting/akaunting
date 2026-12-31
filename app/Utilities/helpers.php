@@ -6,6 +6,7 @@ use App\Traits\DateTime;
 use App\Traits\Sources;
 use App\Traits\Modules;
 use App\Traits\SearchString;
+use App\Utilities\AssetResolver;
 use App\Utilities\Date;
 use App\Utilities\Widgets;
 use Illuminate\Http\Request;
@@ -123,6 +124,16 @@ if (! function_exists('company_id')) {
     function company_id(): int|null
     {
         return company()?->id;
+    }
+}
+
+if (! function_exists('company_url')) {
+    /**
+     * The address of a page of the current company, like company_url('uploads/12').
+     */
+    function company_url(string $path = ''): string
+    {
+        return url(company_id() . '/' . ltrim($path, '/'));
     }
 }
 
@@ -672,7 +683,7 @@ if (! function_exists('escape_vue')) {
             return $value->toHtml();
         }
 
-        return str_replace('{{', '{&#8203;{', e($value, $double_encode));
+        return str_replace(['&#039;', '{{'], ['&#39;', '{&#8203;{'], e($value, $double_encode));
     }
 }
 
@@ -691,5 +702,35 @@ if (! function_exists('signed_route')) {
         }
 
         return URL::signedRoute($name, $parameters, null, $absolute);
+    }
+}
+
+if (! function_exists('asset_url')) {
+    /**
+     * The address of a static file of the core, like asset_url('img/user.svg').
+     */
+    function asset_url(string $path): string
+    {
+        return AssetResolver::asset($path);
+    }
+}
+
+if (! function_exists('secure_asset_url')) {
+    /**
+     * The same as asset_url(), but always the full address with https.
+     */
+    function secure_asset_url(string $path): string
+    {
+        return AssetResolver::asset($path, true);
+    }
+}
+
+if (! function_exists('module_asset')) {
+    /**
+     * The address of a static file of a module, like module_asset('inventory', 'js/items.min.js').
+     */
+    function module_asset(string $module, string $path): string
+    {
+        return AssetResolver::module($module, $path);
     }
 }

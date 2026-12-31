@@ -83,6 +83,7 @@
 
 <script>
 import WizardSteps from "./Steps.vue";
+import { assetUrl } from './../../plugins/functions';
 
 export default {
     name: "Finish",
@@ -109,7 +110,7 @@ export default {
         return {
             active: 4,
             route_url: url,
-            image_src: app_url + "/public/img/wizard-rocket.gif",
+            image_src: assetUrl('img/wizard-rocket.gif'),
             anchor_loading: false
         };
     },

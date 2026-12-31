@@ -1,5 +1,6 @@
 import axios from 'axios';
 import config from './../../../../public/money.json';
+import { assetUrl } from './functions';
 
 export default class Currency {
     constructor(currency) {
@@ -83,7 +84,7 @@ export default class Currency {
 
     getConfig() {
         return new Promise(function (resolve, reject) {
-            axios.get('public/money.json')
+            axios.get(assetUrl('money.json'))
             .then(
                 (response) => {
                     let result = response.data;

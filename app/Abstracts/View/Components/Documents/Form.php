@@ -1370,7 +1370,7 @@ abstract class Form extends Component
             return $backgroundColor;
         }
 
-        if (! empty($this->document) && $this->document->color !== '') {
+        if (! empty($this->document) && ! empty($this->document->color)) {
             return $this->getHexCodeOfTailwindClass($this->document->color);
         }
 

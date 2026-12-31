@@ -2,7 +2,9 @@
 
 namespace App\Traits;
 
+use Akaunting\Money\Currency as MoneyCurrency;
 use Akaunting\Money\Money;
+use NumberFormatter;
 
 trait Currencies
 {
@@ -81,5 +83,19 @@ trait Currencies
     public function unsetDefaultCurrency()
     {
         unset($this->default_currency_code);
+    }
+
+    public function getCountryCurrency($country): ?string
+    {
+        // They use the euro now, which the intl extension of many servers doesn't know yet
+        if (in_array($country, ['BG', 'HR'])) {
+            return 'EUR';
+        }
+
+        $formatter = new NumberFormatter('und_' . $country, NumberFormatter::CURRENCY);
+
+        $code = $formatter->getTextAttribute(NumberFormatter::CURRENCY_CODE);
+
+        return array_key_exists($code, MoneyCurrency::getCurrencies()) ? $code : null;
     }
 }
