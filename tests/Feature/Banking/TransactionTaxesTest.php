@@ -81,6 +81,43 @@ class TransactionTaxesTest extends FeatureTestCase
         $this->assertCount(0, $result);
     }
 
+    /**
+     * The amount carries both inclusive taxes, so 120 with 10% + 10% is 100 without them.
+     */
+    public function testItShouldTakeInclusiveTaxesOutOfTheAmountTogether(): void
+    {
+        $taxes = Tax::factory()->count(2)->create(['type' => 'inclusive', 'rate' => 10, 'enabled' => 1]);
+
+        $request = Transaction::factory()->income()->raw([
+            'amount' => 120,
+            'tax_ids' => $taxes->pluck('id')->all(),
+        ]);
+
+        $this->loginAs()
+            ->post(route('transactions.store'), $request)
+            ->assertStatus(200);
+
+        $this->assertFlashLevel('success');
+
+        $transaction = Transaction::where('number', $request['number'])->firstOrFail();
+
+        $this->assertEquals([10, 10], $transaction->taxes->pluck('amount')->map(fn ($amount) => round($amount, 2))->all());
+    }
+
+    /**
+     * One inclusive tax alone comes to what it did before.
+     */
+    public function testItShouldTakeOneInclusiveTaxOutOfTheAmount(): void
+    {
+        $transaction = Transaction::factory()->income()->create(['amount' => 110]);
+
+        $tax = Tax::factory()->create(['type' => 'inclusive', 'rate' => 10, 'enabled' => 1]);
+
+        $result = $this->dispatch(new CreateTransactionTaxes($transaction, $this->buildRequest($transaction, [$tax->id])));
+
+        $this->assertEquals(10, round($result->first()->amount, 2));
+    }
+
     // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------

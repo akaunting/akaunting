@@ -82,8 +82,13 @@ class CreateTransactionTaxes extends Job implements HasOwner, HasSource, ShouldC
         }
 
         if (isset($inclusives)) {
+            // The amount carries every inclusive tax at once, so it is found without them with the
+            // rates added up, as CreateDocumentItem does. Taking each rate out of the full amount
+            // on its own counts the same money twice.
+            $amount_without_inclusives = $transaction_amount / (1 + collect($inclusives)->sum('rate') / 100);
+
             foreach ($inclusives as $inclusive) {
-                $tax_amount = $transaction_amount - ($transaction_amount / (1 + $inclusive->rate / 100));
+                $tax_amount = $amount_without_inclusives * ($inclusive->rate / 100);
 
                 $transaction_taxes[] = $trx_params + [
                     'tax_id' => $inclusive->id,
