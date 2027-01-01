@@ -59,6 +59,8 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
         // the queue payload encoding and the insert. Sanitise the values up front.
         $row = $this->sanitizeRowEncoding($row);
 
+        $row = $this->restoreEscapedValues($row);
+
         // Names are plain text, as the forms keep them, not markup from the file
         if (isset($row['name']) && is_string($row['name'])) {
             $row['name'] = strip_tags($row['name']);
@@ -116,6 +118,22 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
             }
 
             $row[$key] = mb_convert_encoding($value, 'UTF-8', 'UTF-8');
+        }
+
+        return $row;
+    }
+
+    /**
+     * Take back the apostrophe the export puts before the values a spreadsheet may read as a formula, like the "+"
+     * of a phone number or the "-" of a description. The values that start with one on their own, like "'t Hof",
+     * are kept.
+     */
+    public function restoreEscapedValues(array $row): array
+    {
+        foreach ($row as $key => $value) {
+            if (is_string($value) && preg_match('/^\'\s*[=+\-@]/', $value)) {
+                $row[$key] = substr($value, 1);
+            }
         }
 
         return $row;
