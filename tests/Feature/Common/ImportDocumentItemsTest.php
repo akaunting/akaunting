@@ -87,6 +87,31 @@ class ImportDocumentItemsTest extends FeatureTestCase
         $this->assertEquals(7.5, $item->discount_rate);
     }
 
+    /**
+     * The description of a line can be changed on the document, so it is not always the one of the item.
+     *
+     * @dataProvider documents
+     */
+    public function testItShouldKeepTheDescriptionOfAnItemOfADocument(string $type, string $export, string $import)
+    {
+        $document = $this->createDocument($type);
+
+        DB::table('document_items')->where('document_id', $document->id)->update(['description' => 'Design work in March']);
+
+        $file = $this->exportFile(new $export());
+
+        // Empties the other sheets, as the payments of the document are not deleted with it
+        $this->setColumns($file, []);
+
+        $this->deleteDocument($document);
+
+        Excel::import(new $import(), $file);
+
+        $description = DB::table('document_items')->where('type', $type)->value('description');
+
+        $this->assertSame('Design work in March', $description);
+    }
+
     public static function documents(): array
     {
         return [
