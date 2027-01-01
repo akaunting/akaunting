@@ -10,6 +10,7 @@ use Akaunting\Apexcharts\Chart;
 use App\Traits\Currencies;
 use App\Traits\DateTime;
 use App\Utilities\Date;
+use Illuminate\Database\Eloquent\Builder;
 
 class ProfitLoss extends Widget
 {
@@ -90,17 +91,10 @@ class ProfitLoss extends Widget
     public function getIncome(): array
     {
         // Invoices
-        $query = Document::invoice()->with('recurring', 'totals', 'transactions')->accrued();
-        $invoices = $this->applyFilters($query, ['date_field' => 'issued_at'])->get();
-        Recurring::reflect($invoices, 'issued_at');
-        $totals = $this->calculateTotals($invoices, 'issued_at');
+        $totals = $this->sumByPeriod(Document::invoice()->accrued(), 'issued_at');
 
         // Transactions
-        $query = Transaction::with('recurring')->income()->isNotDocument()->isNotTransfer()
-            ->select(['id', 'paid_at', 'amount', 'currency_code', 'currency_rate', 'parent_id']);
-        $transactions = $this->applyFilters($query, ['date_field' => 'paid_at'])->get();
-        Recurring::reflect($transactions, 'paid_at');
-        $totals = $this->calculateTotals($transactions, 'paid_at', $totals);
+        $totals = $this->sumByPeriod(Transaction::income()->isNotDocument()->isNotTransfer(), 'paid_at', $totals);
 
         return $totals;
     }
@@ -108,19 +102,52 @@ class ProfitLoss extends Widget
     public function getExpense(): array
     {
         // Bills
-        $query = Document::bill()->with('recurring', 'totals', 'transactions')->accrued();
-        $bills = $this->applyFilters($query, ['date_field' => 'issued_at'])->get();
-        Recurring::reflect($bills, 'issued_at');
-        $totals = $this->calculateTotals($bills, 'issued_at');
+        $totals = $this->sumByPeriod(Document::bill()->accrued(), 'issued_at');
 
         // Transactions
-        $query = Transaction::with('recurring')->expense()->isNotDocument()->isNotTransfer()
-            ->select(['id', 'paid_at', 'amount', 'currency_code', 'currency_rate', 'parent_id']);
-        $transactions = $this->applyFilters($query, ['date_field' => 'paid_at'])->get();
-        Recurring::reflect($transactions, 'paid_at');
-        $totals = $this->calculateTotals($transactions, 'paid_at', $totals);
+        $totals = $this->sumByPeriod(Transaction::expense()->isNotDocument()->isNotTransfer(), 'paid_at', $totals);
 
         return $totals;
+    }
+
+    /**
+     * Adds the amounts of the query to the period totals without loading every record as a model.
+     *
+     * The database sums the amounts per day and currency rate, so the widget gets at most one row
+     * per day and rate instead of one model per document or transaction. Only the records with a
+     * recurring schedule are still loaded, because Recurring::reflect() needs them as models.
+     */
+    public function sumByPeriod(Builder $query, string $date_field, array $totals = []): array
+    {
+        $query = $this->applyFilters($query, ['date_field' => $date_field]);
+
+        // Set up the period keys, as calculateTotals() does
+        $totals = $this->calculateTotals(collect(), $date_field, $totals);
+
+        $column = $query->getQuery()->getGrammar()->wrap($query->getModel()->qualifyColumn($date_field));
+
+        $rows = (clone $query)->doesntHave('recurring')
+            ->toBase()
+            ->selectRaw('DATE(' . $column . ') as day, currency_code, currency_rate, SUM(amount) as amount')
+            ->groupByRaw('DATE(' . $column . '), currency_code, currency_rate')
+            ->get();
+
+        foreach ($rows as $row) {
+            $date = Date::parse($row->day);
+            $i = ($this->period == 'month') ? $date->format('Y-m') : $date->quarter;
+
+            if (! isset($totals[$i])) {
+                continue;
+            }
+
+            $totals[$i] += $this->convertToDefault((double) $row->amount, $row->currency_code, $row->currency_rate);
+        }
+
+        // Records with a recurring schedule, reflected into the months they repeat in
+        $recurring = (clone $query)->has('recurring')->with('recurring')->get();
+        Recurring::reflect($recurring, $date_field);
+
+        return $this->calculateTotals($recurring, $date_field, $totals);
     }
 
     public function getColors(): array
