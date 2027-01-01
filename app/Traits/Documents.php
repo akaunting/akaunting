@@ -206,7 +206,7 @@ trait Documents
 
         $today = Date::today()->toDateString();
 
-        // Eager load transactions with currency to prevent N+1 queries when calling getAmountConvertedToDefault()
+        // Eager load transactions with currency to prevent N+1 queries when reading balance_due
         $documents = $documents ?: Document::type($type)->with(['transactions', 'transactions.currency'])->future();
 
         $documents->each(function ($document) use (&$totals, $today) {
@@ -214,25 +214,21 @@ trait Documents
                 return;
             }
 
-            $payments = 0;
-
             if ($document->status == 'draft') {
                 $totals['draft'] += $document->getAmountConvertedToDefault();
 
                 return;
             }
 
-            if ($document->status == 'partial') {
-                foreach ($document->transactions as $transaction) {
-                    $payments += $transaction->getAmountConvertedToDefault();
-                }
-            }
+            // What is left at the rate of the document, as in the list of contacts, so a payment at another
+            // rate leaves no exchange difference
+            $balance = $document->convertToDefault($document->balance_due, $document->currency_code, $document->currency_rate);
 
             // Check if the document is open or overdue
             if ($document->due_at > $today) {
-                $totals['open'] += $document->getAmountConvertedToDefault() - $payments;
+                $totals['open'] += $balance;
             } else {
-                $totals['overdue'] += $document->getAmountConvertedToDefault() - $payments;
+                $totals['overdue'] += $balance;
             }
         });
 
