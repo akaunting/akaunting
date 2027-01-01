@@ -50,6 +50,7 @@ class Transaction extends FormRequest
             'category_id' => 'required|integer|exists:categories,id,company_id,' . $company_id . ',deleted_at,NULL',
             'payment_method' => 'required|string|payment_method',
             'attachment.*' => $attachment,
+            'recurring_frequency' => 'nullable|string|in:no,daily,weekly,monthly,yearly,custom',
             'recurring_count' => 'gte:0',
             'recurring_interval' => 'exclude_unless:recurring_frequency,custom|gt:0',
         ];

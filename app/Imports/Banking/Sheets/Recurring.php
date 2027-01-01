@@ -10,6 +10,8 @@ class Recurring extends Import
 {
     public $model = Model::class;
 
+    public $validate_before_import = true;
+
     public $columns = [
         'recurable_type',
         'recurable_id',
@@ -33,5 +35,12 @@ class Recurring extends Import
         $row['recurable_id'] = (int) Transaction::isRecurring()->number($row['transaction_number'])->pluck('id')->first();
 
         return $row;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'frequency' => 'required|string|in:daily,weekly,monthly,yearly',
+        ];
     }
 }

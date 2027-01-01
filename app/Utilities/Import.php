@@ -8,6 +8,7 @@ use App\Jobs\Auth\NotifyUser;
 use App\Notifications\Common\ImportCompleted;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Exceptions\SheetNotFoundException;
+use Maatwebsite\Excel\Validators\RowValidator;
 use Maatwebsite\Excel\Validators\ValidationException;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use Throwable;
@@ -39,6 +40,8 @@ class Import
                     'message'   => trans('messages.error.import_sheet'),
                 ];
             }
+
+            self::validateBeforeImport($class, $file);
 
             if ($should_queue) {
                 self::importQueue($class, $file, $translation);
@@ -96,6 +99,35 @@ class Import
         }
 
         return ! empty(array_diff(array_keys($class->sheets()), $names));
+    }
+
+    /**
+     * Validate the sheets that ask for it before any sheet of the file is saved.
+     *
+     * @param AbstractsImport|ImportMultipleSheets $class
+     *
+     * @throws ValidationException
+     */
+    protected static function validateBeforeImport($class, $file): void
+    {
+        if (! $class instanceof ImportMultipleSheets) {
+            return;
+        }
+
+        $sheets = array_filter($class->sheets(), fn ($sheet) => ! empty($sheet->validate_before_import));
+
+        if (empty($sheets)) {
+            return;
+        }
+
+        $rows = $class->toArray($file);
+
+        foreach ($sheets as $name => $sheet) {
+            // The first row of the sheet is the heading
+            $sheet_rows = collect($rows[$name] ?? [])->keyBy(fn ($row, $key) => $key + 2)->all();
+
+            app(RowValidator::class)->validate($sheet_rows, $sheet);
+        }
     }
 
     /**

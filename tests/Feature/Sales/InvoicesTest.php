@@ -639,6 +639,43 @@ class InvoicesTest extends FeatureTestCase
         $this->assertFlashLevel('success');
     }
 
+    public function testItShouldNotCreateRecurringWithAnInvalidFrequency()
+    {
+        $request = $this->getRequest(true);
+        $request['recurring_frequency'] = 'invalid';
+
+        $this->loginAs()
+            ->withExceptionHandling()
+            ->post(route('recurring-invoices.store'), $request)
+            ->assertSessionHasErrors(['recurring_frequency']);
+
+        $this->assertDatabaseMissing('recurring', ['frequency' => 'invalid']);
+    }
+
+    public function testItShouldNotImportRecurringWithAnInvalidFrequency()
+    {
+        $book = IOFactory::load(public_path('files/import/recurring-invoices.xlsx'));
+        $book->getSheetByName('recurring')->setCellValue('C2', 'invalid');
+
+        $path = tempnam(sys_get_temp_dir(), 'import');
+        IOFactory::createWriter($book, 'Xlsx')->save($path);
+        $content = file_get_contents($path);
+        unlink($path);
+
+        $this->loginAs()
+            ->post(route('recurring-invoices.import'), [
+                'import' => UploadedFile::fake()->createWithContent('recurring-invoices.xlsx', $content),
+            ])
+            ->assertOk();
+
+        $this->assertFlashLevel('danger');
+        $this->assertStringContainsString('frequency', session('flash_notification')->first()->message);
+
+        // None of the sheets is saved, not only the one of the schedules
+        $this->assertDatabaseCount('recurring', 0);
+        $this->assertDatabaseCount('documents', 0);
+    }
+
     public function getRequest($recurring = false)
     {
         $factory = Document::factory();

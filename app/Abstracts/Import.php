@@ -34,14 +34,18 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
     public $model;
 
     public $request_class = null;
-    
+
     public $with_trashed = false;
 
     // Whether the rows are refused HTML the firewall refuses in the forms, see checkHtml()
     public $check_html = true;
 
+    // Whether the rows of a sheet are validated before any sheet of its file is saved. The sheets are saved one by
+    // one, so a later one that fails leaves the records of the earlier ones without it
+    public $validate_before_import = false;
+
     public $columns = [];
-    
+
     public $has_row = null;
 
     public function __construct()
