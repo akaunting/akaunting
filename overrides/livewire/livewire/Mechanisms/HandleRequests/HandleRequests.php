@@ -2,10 +2,11 @@
 
 namespace Livewire\Mechanisms\HandleRequests;
 
+use Illuminate\Routing\Exceptions\UrlGenerationException;
 use Illuminate\Support\Facades\Route;
 use Livewire\Features\SupportScriptsAndAssets\SupportScriptsAndAssets;
-
 use Livewire\Mechanisms\Mechanism;
+use function Livewire\after;
 use function Livewire\trigger;
 
 class HandleRequests extends Mechanism
@@ -14,28 +15,93 @@ class HandleRequests extends Mechanism
 
     function boot()
     {
-        app($this::class)->setUpdateRoute(function ($handle) {
-            return Route::post('/livewire/update', $handle)->middleware('web')->name('default.livewire.update');
-        });
+        // Register the default route immediately (before routes files load)
+        // so it's positioned before any catch-all routes.
+        if (! $this->updateRoute && ! $this->updateRouteExists()) {
+            app($this::class)->setUpdateRoute(function ($handle) {
+                return Route::post('/livewire/update', $handle)
+                    ->middleware('web')
+                    ->name('default.livewire.update');
+            });
+        }
 
         $this->skipRequestPayloadTamperingMiddleware();
+
+        // @akaunting change start
+        // The browser gets the full address of getUpdateUri(), but an update compares the "update" memo of the page
+        // with its own relative address (PersistentMiddleware), so the memo keeps the relative one
+        after('dehydrate', function ($component, $context) {
+            if ($this->isLivewireRoute() || ! array_key_exists('update', $context->memo)) {
+                return;
+            }
+
+            $context->addMemo('update', $this->getRelativeUpdateUri());
+        });
+        // @akaunting change end
+    }
+
+    protected function updateRouteExists()
+    {
+        return $this->findUpdateRoute() !== null;
     }
 
     function getUpdateUri()
     {
-        /*return (string) str(
-            route($this->updateRoute->getName(), [], false)
-        )->start('/');*/
+        //return (string) str(app('url')->toRoute($this->getUpdateRoute(), [], false))->start('/');
 
         // @akaunting change start
+        // The relative address leaves out the folder Akaunting is installed in
         return (string) route($this->getUpdateRoute()->getName());
         // @akaunting change end
     }
 
+    // @akaunting change start
+    function getRelativeUpdateUri()
+    {
+        try {
+            return (string) str(app('url')->toRoute($this->getUpdateRoute(), [], false))->start('/');
+        } catch (UrlGenerationException) {
+            return null;
+        }
+    }
+    // @akaunting change end
+
     function getUpdateRoute()
     {
-        // The route files are not read when the routes are cached, so setUpdateRoute() of routes/common.php is not called
-        return Route::getRoutes()->getByName('livewire.update') ?? $this->updateRoute;
+        // When routes are cached, $this->updateRoute may be null because
+        // setUpdateRoute() was never called (the route already existed).
+        // In this case, find the route from the router.
+        //return $this->updateRoute ??= $this->findUpdateRoute();
+
+        // @akaunting change start
+        // The route files are not read when the routes are cached, so setUpdateRoute() of routes/common.php is not
+        // called and $this->updateRoute stays the route of boot(), which has no company
+        return Route::getRoutes()->getByName('livewire.update') ?? ($this->updateRoute ??= $this->findUpdateRoute());
+        // @akaunting change end
+    }
+
+    protected function findUpdateRoute()
+    {
+        // Find the route with name ending in 'livewire.update'.
+        // Custom routes can have prefixes (e.g., 'tenant.livewire.update')
+        // so we check for routes ending with 'livewire.update', not just exact matches.
+        // Prioritise custom routes over the default route.
+        $defaultRoute = null;
+
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            if (str($route->getName())->endsWith('livewire.update')) {
+                // If it's the default route, save it but keep looking for a custom one
+                if ($route->getName() === 'default.livewire.update') {
+                    $defaultRoute = $route;
+                    continue;
+                }
+
+                // Found a custom route, return it immediately
+                return $route;
+            }
+        }
+
+        return $defaultRoute;
     }
 
     function skipRequestPayloadTamperingMiddleware()
@@ -84,30 +150,54 @@ class HandleRequests extends Mechanism
 
     function handleUpdate()
     {
-        $components = request('components');
+        $requestPayload = request('components');
 
-        $responses = [];
+        if (! is_array($requestPayload) || empty($requestPayload)) {
+            abort(404);
+        }
 
-        foreach ($components as $component) {
-            $snapshot = json_decode($component['snapshot'], associative: true);
-            $updates = $component['updates'];
-            $calls = $component['calls'];
+        foreach ($requestPayload as $component) {
+            if (! is_array($component)
+                || ! is_string($component['snapshot'] ?? null)
+                || ! is_array($component['updates'] ?? null)
+                || ! is_array($component['calls'] ?? null)
+            ) {
+                abort(404);
+            }
+        }
 
-            [ $snapshot, $effects ] = app('livewire')->update($snapshot, $updates, $calls);
+        $finish = trigger('request', $requestPayload);
 
-            $responses[] = [
+        $requestPayload = $finish($requestPayload);
+
+        $componentResponses = [];
+
+        foreach ($requestPayload as $componentPayload) {
+            $snapshot = json_decode($componentPayload['snapshot'], associative: true);
+            $updates = $componentPayload['updates'];
+            $calls = $componentPayload['calls'];
+
+            try {
+                [ $snapshot, $effects ] = app('livewire')->update($snapshot, $updates, $calls);
+            } catch (\TypeError $e) {
+                if (config('app.debug')) throw $e;
+
+                abort(419);
+            }
+
+            $componentResponses[] = [
                 'snapshot' => json_encode($snapshot),
                 'effects' => $effects,
             ];
         }
 
-        $response = [
-            'components' => $responses,
+        $responsePayload = [
+            'components' => $componentResponses,
             'assets' => SupportScriptsAndAssets::getAssets(),
         ];
 
-        $finish = trigger('profile.response', $response);
+        $finish = trigger('response', $responsePayload);
 
-        return $finish($response);
+        return $finish($responsePayload);
     }
 }
