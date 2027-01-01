@@ -115,8 +115,17 @@ const app = new Vue({
             });
 
             if (inclusives.length) {
+                let inclusive_rate_total = 0;
+
                 inclusives.forEach(function(inclusive) {
-                    tax_amount = this.form.amount - (this.form.amount / (1 + inclusive.tax_rate / 100));
+                    inclusive_rate_total += parseFloat(inclusive.tax_rate);
+                });
+
+                // The amount carries every inclusive tax at once, so take them out of it together
+                let amount_without_inclusives = this.form.amount / (1 + inclusive_rate_total / 100);
+
+                inclusives.forEach(function(inclusive) {
+                    tax_amount = amount_without_inclusives * (inclusive.tax_rate / 100);
 
                     tax_total += tax_amount;
                 }, this);
