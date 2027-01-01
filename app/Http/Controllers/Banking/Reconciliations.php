@@ -61,7 +61,16 @@ class Reconciliations extends Controller
         $started_at = request('started_at', Date::now()->firstOfMonth()->toDateString());
         $ended_at = request('ended_at', Date::now()->endOfMonth()->toDateString());
 
-        $account = Account::find($account_id);
+        // The company may have no default account, or one that is not there any more
+        $account = Account::find($account_id) ?? Account::enabled()->orderBy('name')->first();
+
+        if (! $account) {
+            $message = trans('messages.error.not_found', ['type' => trans_choice('general.accounts', 1)]);
+
+            flash($message)->error()->important();
+
+            return redirect()->route('reconciliations.index');
+        }
 
         $currency = $account->currency;
 

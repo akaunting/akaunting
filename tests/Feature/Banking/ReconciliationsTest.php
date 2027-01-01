@@ -28,6 +28,30 @@ class ReconciliationsTest extends FeatureTestCase
             ->assertSeeText(trans('general.title.new', ['type' => trans_choice('general.reconciliations', 1)]));
     }
 
+    public function testItShouldSeeReconciliationCreatePageWithoutADefaultAccount()
+    {
+        $account = Account::enabled()->orderBy('name')->first();
+
+        setting()->forget('default.account');
+        setting()->save();
+
+        $this->loginAs()
+            ->get(route('reconciliations.create'))
+            ->assertStatus(200)
+            ->assertViewHas('account', fn ($value) => $value->id === $account->id);
+    }
+
+    public function testItShouldNotSeeReconciliationCreatePageWithoutAnyAccount()
+    {
+        Account::query()->delete();
+
+        $this->loginAs()
+            ->get(route('reconciliations.create'))
+            ->assertRedirect(route('reconciliations.index'));
+
+        $this->assertFlashLevel('danger');
+    }
+
     public function testItShouldCreateReconciliation()
     {
         $request = $this->getRequest();
