@@ -246,7 +246,7 @@ abstract class Form extends Component
         $this->hideState = $hideState;
         $this->textState = $this->getTextState($type, $textState);
 
-        $this->hideState = $hideTaxNumber;
+        $this->hideCountry = $hideCountry;
         /* -- Address End -- */
 
         /* -- Persons Start -- */
