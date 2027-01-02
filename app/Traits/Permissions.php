@@ -48,7 +48,10 @@ trait Permissions
 
     public function attachPermissionsToAllRoles($permissions, $require = 'read-admin-panel')
     {
-        $this->applyPermissionsToRoles($this->getRoles($require), 'attach', $permissions);
+        // Only the roles missing any of them, reading the permissions of every role runs out of memory with thousands of roles
+        $roles = $this->getRolesWithoutPermissions($permissions, $require);
+
+        $this->applyPermissionsToRoles($roles, 'attach', $permissions);
     }
 
     public function detachPermissionsByRoleNames($roles)
@@ -373,6 +376,30 @@ trait Permissions
         }
     }
 
+    /**
+     * The names in a list of permissions, ['page' => 'r,u'] gives read-page and update-page.
+     */
+    public function getPermissionNames($permissions)
+    {
+        $actions = $this->getActionsMap();
+
+        $names = [];
+
+        foreach ($permissions as $page => $permission) {
+            if (! $this->isActionList($permission)) {
+                $names[] = is_string($permission) ? $permission : $permission->name;
+
+                continue;
+            }
+
+            foreach (explode(',', $permission) as $action) {
+                $names[] = $actions[$action] . '-' . $page;
+            }
+        }
+
+        return array_unique($names);
+    }
+
     public function getPermissionDisplayName($name)
     {
         if (!empty($this->alias)) {
@@ -390,8 +417,22 @@ trait Permissions
 
     public function getRoles($require = 'read-admin-panel')
     {
-        return role_model_class()::all()->filter(function ($role) use ($require) {
-            return $require ? $role->hasPermission($require) : true;
+        return $this->getRolesQuery($require)->get();
+    }
+
+    public function getRolesWithoutPermissions($permissions, $require = 'read-admin-panel')
+    {
+        $names = $this->getPermissionNames($permissions);
+
+        return $this->getRolesQuery($require)
+            ->whereHas('permissions', fn ($query) => $query->whereIn('name', $names), '<', count($names))
+            ->get();
+    }
+
+    public function getRolesQuery($require = 'read-admin-panel')
+    {
+        return role_model_class()::query()->when($require, function ($query) use ($require) {
+            $query->whereHas('permissions', fn ($query) => $query->where('name', $require));
         });
     }
 

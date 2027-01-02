@@ -34,14 +34,18 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
     public $model;
 
     public $request_class = null;
-    
+
     public $with_trashed = false;
 
     // Whether the rows are refused HTML the firewall refuses in the forms, see checkHtml()
     public $check_html = true;
 
+    // Whether the rows of a sheet are validated before any sheet of its file is saved. The sheets are saved one by
+    // one, so a later one that fails leaves the records of the earlier ones without it
+    public $validate_before_import = false;
+
     public $columns = [];
-    
+
     public $has_row = null;
 
     public function __construct()
@@ -54,6 +58,8 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
         // Uploaded files may contain invalid UTF-8 (e.g. latin-1 bytes), which breaks
         // the queue payload encoding and the insert. Sanitise the values up front.
         $row = $this->sanitizeRowEncoding($row);
+
+        $row = $this->restoreEscapedValues($row);
 
         // Names are plain text, as the forms keep them, not markup from the file
         if (isset($row['name']) && is_string($row['name'])) {
@@ -112,6 +118,22 @@ abstract class Import implements HasLocalePreference, ShouldQueue, SkipsEmptyRow
             }
 
             $row[$key] = mb_convert_encoding($value, 'UTF-8', 'UTF-8');
+        }
+
+        return $row;
+    }
+
+    /**
+     * Take back the apostrophe the export puts before the values a spreadsheet may read as a formula, like the "+"
+     * of a phone number or the "-" of a description. The values that start with one on their own, like "'t Hof",
+     * are kept.
+     */
+    public function restoreEscapedValues(array $row): array
+    {
+        foreach ($row as $key => $value) {
+            if (is_string($value) && preg_match('/^\'\s*[=+\-@]/', $value)) {
+                $row[$key] = substr($value, 1);
+            }
         }
 
         return $row;

@@ -117,33 +117,40 @@ class RecurringCheck extends Command
 
             $this->info('Template ID: ' . $template->id);
 
-            // Get the remaining schedules, including the previously failed ones
-            $schedules = $this->getRemainingSchedules($template, $recur);
+            // A schedule that fails, such as one with an invalid frequency, must not stop the ones after it
+            try {
+                // Get the remaining schedules, including the previously failed ones
+                $schedules = $this->getRemainingSchedules($template, $recur);
 
-            // Check if all schedules created
-            if ($schedules->count() == 0) {
-                $this->info('All schedules created.');
+                // Check if all schedules created
+                if ($schedules->count() == 0) {
+                    $this->info('All schedules created.');
 
-                $recur->update(['status' => Recurring::COMPLETE_STATUS]);
+                    $recur->update(['status' => Recurring::COMPLETE_STATUS]);
 
-                continue;
-            }
+                    continue;
+                }
 
-            // Don't create schedules for the future
-            $schedules = $schedules->endsBefore($recur->getRecurringRuleTomorrowDate());
+                // Don't create schedules for the future
+                $schedules = $schedules->endsBefore($recur->getRecurringRuleTomorrowDate());
 
-            if ($schedules->count() == 0) {
-                $this->info('No schedules for today.');
+                if ($schedules->count() == 0) {
+                    $this->info('No schedules for today.');
 
-                continue;
-            }
+                    continue;
+                }
 
-            foreach ($schedules as $schedule) {
-                $schedule_date = Date::parse($schedule->getStart()->format('Y-m-d'));
+                foreach ($schedules as $schedule) {
+                    $schedule_date = Date::parse($schedule->getStart()->format('Y-m-d'));
 
-                $this->info('Schedule date: ' . $schedule_date->format('Y-m-d'));
+                    $this->info('Schedule date: ' . $schedule_date->format('Y-m-d'));
 
-                $this->recur($template, $schedule_date);
+                    $this->recur($template, $schedule_date);
+                }
+            } catch (\Throwable $e) {
+                $this->error('Recurring ID: ' . $recur->id . ' - ' . $e->getMessage());
+
+                report($e);
             }
         }
 

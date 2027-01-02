@@ -13,6 +13,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Notification as NotificationFacade;
 use Maatwebsite\Excel\Facades\Excel;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use Tests\Feature\FeatureTestCase;
 
 class TransactionsTest extends FeatureTestCase
@@ -343,6 +344,43 @@ class TransactionsTest extends FeatureTestCase
         Excel::assertImported('transactions.xlsx');
 
         $this->assertFlashLevel('success');
+    }
+
+    public function testItShouldNotCreateRecurringWithAnInvalidFrequency()
+    {
+        $request = $this->getRequest(true);
+        $request['recurring_frequency'] = 'invalid';
+
+        $this->loginAs()
+            ->withExceptionHandling()
+            ->post(route('recurring-transactions.store'), $request)
+            ->assertSessionHasErrors(['recurring_frequency']);
+
+        $this->assertDatabaseMissing('recurring', ['frequency' => 'invalid']);
+    }
+
+    public function testItShouldNotImportRecurringWithAnInvalidFrequency()
+    {
+        $book = IOFactory::load(public_path('files/import/recurring-transactions.xlsx'));
+        $book->getSheetByName('recurring')->setCellValue('C2', 'invalid');
+
+        $path = tempnam(sys_get_temp_dir(), 'import');
+        IOFactory::createWriter($book, 'Xlsx')->save($path);
+        $content = file_get_contents($path);
+        unlink($path);
+
+        $this->loginAs()
+            ->post(route('recurring-transactions.import'), [
+                'import' => UploadedFile::fake()->createWithContent('recurring-transactions.xlsx', $content),
+            ])
+            ->assertOk();
+
+        $this->assertFlashLevel('danger');
+        $this->assertStringContainsString('frequency', session('flash_notification')->first()->message);
+
+        // None of the sheets is saved, not only the one of the schedules
+        $this->assertDatabaseCount('recurring', 0);
+        $this->assertDatabaseCount('transactions', 0);
     }
 
     public function getRequest($recurring = false)

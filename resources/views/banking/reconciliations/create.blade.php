@@ -53,7 +53,7 @@
 
                         <x-form.group.account
                             form-group-class="col-span-10 lg:col-span-5 xl:col-span-2 account-input"
-                            selected="{{ request('account_id', setting('default.account')) }}"
+                            selected="{{ $account->id }}"
                         />
 
                         <div class="flex items-end lg:justify-end xl:justify-start col-span-10 xl:col-span-2">

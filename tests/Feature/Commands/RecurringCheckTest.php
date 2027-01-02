@@ -295,6 +295,27 @@ class RecurringCheckTest extends FeatureTestCase
         $this->assertDatabaseCount('transactions', 1);
     }
 
+    public function testItShouldSkipAScheduleWithAnInvalidFrequencyAndCreateTheOnesAfterIt(): void
+    {
+        Notification::fake();
+
+        $invalid = $this->dispatch(new CreateDocument($this->getInvoiceRequest('count')));
+        $invalid->recurring->update(['frequency' => 'invalid']);
+
+        $template = $this->dispatch(new CreateDocument($this->getInvoiceRequest('count')));
+
+        $this->assertGreaterThan($invalid->recurring->id, $template->recurring->id);
+
+        Date::setTestNow(Date::today());
+
+        $this->artisan('recurring:check')->assertSuccessful();
+
+        $this->company->makeCurrent();
+
+        $this->assertEquals(0, Document::invoice()->where('parent_id', $invalid->id)->count());
+        $this->assertEquals($this->recurring_count, Document::invoice()->where('parent_id', $template->id)->count());
+    }
+
     public function getInvoiceRequest(string $limit_by): array
     {
         $request = Document::factory()->invoice()->items()->sent()->recurring()->raw();
