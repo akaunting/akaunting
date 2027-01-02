@@ -97,7 +97,7 @@ return [
         'stderr' => [
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),
-            'handler' => env('LOG_STDERR_HANDLER', SyslogUdpHandler::class),
+            'handler' => env('LOG_STDERR_HANDLER', StreamHandler::class),
             'formatter' => env('LOG_STDERR_FORMATTER'),
             'with' => [
                 'stream' => 'php://stderr',
@@ -108,7 +108,7 @@ return [
         'stdout' => [
             'driver' => 'monolog',
             'level' => env('LOG_LEVEL', 'debug'),
-            'handler' => env('LOG_STDOUT_HANDLER', SyslogUdpHandler::class),
+            'handler' => env('LOG_STDOUT_HANDLER', StreamHandler::class),
             'formatter' => env('LOG_STDOUT_FORMATTER'),
             'with' => [
                 'stream' => 'php://stdout',
