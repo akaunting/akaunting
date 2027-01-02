@@ -3,12 +3,11 @@
 return [
 
     'details'               => 'Detalj|Detaljer',
-
     'from_account'          => 'Från-konto',
-    'to_account'            => 'Till konto',
-    'from_rate'             => 'Från taxa',
-    'to_rate'               => 'Till taxa',
-    'from_account_rate'     => 'Kurs för Från-konto',
+    'to_account'            => 'Till-konto',
+    'from_rate'             => 'Från-kurs',
+    'to_rate'               => 'Till-kurs',
+    'from_account_rate'     => 'Kurs för från-konto',
     'to_account_rate'       => 'Kurs för till-konto',
     'from_amount'           => 'Från-belopp',
     'to_amount'             => 'Till-belopp',
@@ -16,7 +15,7 @@ return [
     'rate'                  => 'Kurs',
 
     'form_description' => [
-        'general'           => 'Överför pengar mellan konton med olika valutor och pinna valutan till vilken kurs du vill.',
+        'general'           => 'Överför pengar mellan konton med olika valutor och lås valutakursen till valfritt värde.',
         'other'             => 'Sätt överföringsmetoden som betalningsmetod för att göra dina rapporter mer detaljerade.',
     ],
 

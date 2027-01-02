@@ -4,20 +4,21 @@ return [
 
     'code'                  => 'Kod',
     'rate'                  => 'Kurs',
-    'default'               => 'Huvudsaklig valuta',
+    'default'               => 'Standardvaluta',
     'decimal_mark'          => 'Decimalkomma',
-    'thousands_separator'   => 'Tusentals avgränsare',
+    'thousands_separator'   => 'Tusentalsavgränsare',
     'precision'             => 'Noggrannhet',
     'conversion'            => 'Valutakonvertering: :price (:currency_code) vid :currency_rate',
+
     'symbol' => [
         'symbol'            => 'Symbol',
-        'position'          => 'Symbol Position',
-        'before'            => 'Innan beloppet',
+        'position'          => 'Symbolplacering',
+        'before'            => 'Före belopp',
         'after'             => 'Efter belopp',
     ],
 
     'form_description' => [
-        'general'           => 'Standardvalutan används i instrumentpanelen och rapporter. För andra valutor måste kursen vara lägre än 1 för svagare valutor och högre än 1 för starkare valutor.',
+        'general'           => 'Standardvalutan används i översikten och rapporter. För andra valutor ska kursen vara lägre än 1 för svagare valutor och högre än 1 för starkare valutor.',
     ],
 
     'no_currency'           => 'Ingen valuta',

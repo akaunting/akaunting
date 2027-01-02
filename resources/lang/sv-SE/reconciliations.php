@@ -2,8 +2,8 @@
 
 return [
 
-    'reconcile'             => 'Avstäm',
-    'unreconcile'           => 'Oavstämd',
+    'reconcile'             => 'Stäm av',
+    'unreconcile'           => 'Ångra avstämning',
     'reconciled'            => 'Avstämd',
     'opening_balance'       => 'Ingående balans',
     'closing_balance'       => 'Slutsaldo',
@@ -11,10 +11,10 @@ return [
     'transactions'          => 'Transaktioner',
     'start_date'            => 'Startdatum',
     'end_date'              => 'Slutdatum',
-    'cleared_amount'        => 'Rensa Antal',
+    'cleared_amount'        => 'Avstämt belopp',
     'deposit'               => 'Insättning',
     'withdrawal'            => 'Uttag',
-    'reconciled_amount'     => 'Avstämd',
+    'reconciled_amount'     => 'Avstämt',
     'in_progress'           => 'Pågående',
     'save_draft'            => 'Spara som utkast',
     'irreconcilable'        => 'Oavstämbar',

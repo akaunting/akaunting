@@ -3,7 +3,7 @@
 return [
 
     'accounts' => [
-        'cash'              => 'Kontanter',
+        'cash'              => 'Kassa',
     ],
 
     'categories' => [
@@ -12,7 +12,7 @@ return [
     ],
 
     'currencies' => [
-        'usd'               => 'US-Dollar',
+        'usd'               => 'Amerikansk dollar',
     ],
 
     'offline_payments' => [
@@ -23,9 +23,9 @@ return [
     'reports' => [
         'income'            => 'Månatlig inkomstsammanställning per kategori.',
         'expense'           => 'Månatlig utgiftssammanställning per kategori.',
-        'income_expense'    => 'Månatlig inkomstsammanställning per kategori.',
-        'tax'               => 'Sammanfattning av kvartalsvisa skatter.',
-        'profit_loss'       => 'Vinst och förlust kvartalsvis per kategori.',
+        'income_expense'    => 'Månatlig sammanställning av inkomster och utgifter per kategori.',
+        'tax'               => 'Kvartalsvis skattesammanfattning.',
+        'profit_loss'       => 'Kvartalsvis resultaträkning per kategori.',
     ],
 
 ];

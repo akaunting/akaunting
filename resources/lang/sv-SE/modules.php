@@ -2,16 +2,14 @@
 
 return [
 
-    'api_key'               => 'API nyckel',
+    'api_key'               => 'API-nyckel',
     'my_apps'               => 'Mina appar',
     'checkout'              => 'Till kassan',
     'documentation'         => 'Dokumentation',
-
     'home'                  => 'Startskärm',
     'tiles'                 => 'Lista',
     'item'                  => 'Appinfo',
-    'pre_sale'              => 'Pre-Sale',
-    'no_apps'               => 'Kolla in de mest professionella apparna för ditt företag och få dem till bästa pris.',
+    'pre_sale'              => 'Förhandsförsäljning',
     'learn_more'            => 'Läs mer',
     'see_apps'              => 'Se appar',
     'no_apps_marketing'     => 'Få jobbet gjort som ett proffs',
@@ -22,7 +20,7 @@ return [
     'top_paid'              => 'Bästa betal',
     'new'                   => 'Nytt',
     'top_free'              => 'Bästa gratis',
-    'free'                  => 'Fri',
+    'free'                  => 'GRATIS',
     'monthly'               => 'Månatlig',
     'yearly'                => 'Årlig',
     'yearly_pricing'        => 'Årligt pris',
@@ -34,7 +32,6 @@ return [
     'billed_once'           => 'Fakturerad en gång',
     'save_year'             => 'Du sparar <strong>:price</strong> per år!',
     'if_paid_year'          => 'Eller <strong>:price/månad</strong> om du betalar per år',
-    'information_monthly'   => 'Det här alternativet är endast giltigt i <a href=":url" target="_blank" class="to-black-400 hover:bg-full-2 bg-no-repeat bg-0-2 bg-0-full bg-gradient-to-b from-transparent transition-backgroundSize"><strong>Molnet</strong></a>',
     'install'               => 'Installera',
     'buy_now'               => 'Köp nu',
     'get_api_key'           => '<a href=":url" target="_blank">Klicka här</a> för att få din API-nyckel.',
@@ -47,32 +44,27 @@ return [
     'popular_this_week'     => 'Populärt denna vecka',
     'install_cloud'         => 'Använd i molntjänst',
     'get_cloud'             => 'Skaffa molntjänst',
-    'get_premium_cloud'     => 'Skaffa Molntjänst Premium',
+    'get_premium_cloud'     => 'Skaffa Premium Cloud',
     'switch_to_cloud'       => 'Växla till molnet',
     'hosted_on_akaunting'   => 'Driftad på akaunting.com',
+    'information_on_preme'  => 'Alternativet :period är endast tillgängligt i <a href=":url" target="_blank" class="to-black-400 hover:bg-full-2 bg-no-repeat bg-0-2 bg-0-full bg-gradient-to-b from-transparent transition-backgroundSize"><strong>Cloud.</strong></a>',
+    'information_monthly'   => 'Det här alternativet är endast giltigt i <a href=":url" target="_blank" class="to-black-400 hover:bg-full-2 bg-no-repeat bg-0-2 bg-0-full bg-gradient-to-b from-transparent transition-backgroundSize"><strong>Molnet</strong></a>',
     'only_works_cloud'      => 'Appen är endast tillgänglig i <strong>Molnet</strong>.',
-    'only_premium_plan'     => 'Appen är endast tillgänglig i <strong>Premium Molnet</strong>.',
+    'only_premium_plan'     => 'Den här appen är endast tillgänglig i <strong>Premium Cloud</strong>.',
     'not_found'             => 'Ingen app hittades',
-
     'about'                 => 'Om',
-
     'added'                 => 'Tillagd',
     'updated'               => 'Uppdaterad',
     'compatibility'         => 'Kompatibilitet',
-    'documentation'         => 'Dokumentation',
     'view'                  => 'Visa',
     'back'                  => 'Tillbaka',
-
     'use_app'               => 'Börja använda appen nu',
-
     'see_more'              => 'Visa mer',
-
     'installed'             => ':module installerad',
     'uninstalled'           => ':module avinstallerad',
-    'updated_2'             => 'modulen uppdaterades',
+    'updated_2'             => ':module uppdaterad',
     'enabled'               => ':module aktiverad',
     'disabled'              => ':module inaktiverad',
-    'per_month'             => 'per månad',
     'pre_sale_uninstall'    => 'Missa inte det rabatterade priset under förhandsförsäljningen!',
     'pre_sale_install'      => 'Du kommer att ha appen i slutet av förhandsförsäljningen.',
 
@@ -81,29 +73,29 @@ return [
         'screenshots'       => 'Skärmdumpar',
         'installation'      => 'Installation',
         'faq'               => 'Vanliga frågor',
-        'changelog'         => 'Ändringslog',
+        'changelog'         => 'Ändringslogg',
         'reviews'           => 'Recensioner',
     ],
 
     'installation' => [
-        'header'            => 'App-Installation',
+        'header'            => 'Appinstallation',
         'download'          => 'Laddar ner :module',
-        'unzip'             => 'Extraherar :module filer',
-        'file_copy'         => 'Kopierar :module filer',
-        'finish'            => 'Slutför :module installation',
+        'unzip'             => 'Packar upp filer för :module',
+        'file_copy'         => 'Kopierar filer för :module',
+        'finish'            => 'Slutför installationen av :module',
         'redirect'          => ':module installerad, omdirigerar till uppdateringssidan',
         'install'           => 'Installerar :module',
     ],
 
     'errors' => [
-        'purchase'          => 'Du bör köpa/förnya :module!',
-        'download'          => 'Kan inte ladda ner :module',
-        'zip'               => 'Kan inte skapa :module zip-fil',
-        'unzip'             => 'Kan inte packa upp :module',
-        'file_copy'         => 'Kan inte kopiera :module filer',
-        'finish'            => 'Kan inte slutföra :module installation',
-        'disable_protected' => ':module is required by Akaunting, so it cannot be disabled.',
-        'uninstall_protected' => ':module is required by Akaunting, so it cannot be uninstalled.',
+        'purchase'            => 'Du bör köpa/förnya :module!',
+        'download'            => 'Kan inte ladda ner :module',
+        'zip'                 => 'Kunde inte skapa zip-fil för :module',
+        'unzip'               => 'Kan inte packa upp :module',
+        'file_copy'           => 'Kunde inte kopiera filer för :module',
+        'finish'              => 'Kunde inte slutföra installationen av :module',
+        'disable_protected'   => ':module krävs av Akaunting och kan därför inte inaktiveras.',
+        'uninstall_protected' => ':module krävs av Akaunting och kan därför inte avinstalleras.',
     ],
 
     'warning' => [
@@ -112,7 +104,7 @@ return [
 
     'badge' => [
         'installed'         => 'Installerad',
-        'pre_sale'          => 'Pre-Sale',
+        'pre_sale'          => 'Förhandsförsäljning',
     ],
 
     'button' => [
@@ -128,10 +120,10 @@ return [
 
     'reviews' => [
         'button' => [
-            'add'           => 'Lägg till en recension'
+            'add'               => 'Lägg till en recension',
         ],
 
-        'na'                => 'Det finns inga recensioner.'
+        'na'                => 'Det finns inga recensioner.',
     ],
 
 ];

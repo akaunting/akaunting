@@ -2,33 +2,33 @@
 
 return [
 
-    'receivables'               => 'Fordringar',
-    'payables'                  => 'Skulder',
-    'cash_flow'                 => 'Kassaflöde',
-    'profit_loss'               => 'Vinst & förlust',
-    'expenses_by_category'      => 'Utgifter efter kategori',
-    'account_balance'           => 'Konto saldo',
-    'bank_feeds'                => 'Anslut bankkonton',
-    'currencies'                => 'Valutor',
-
-    'view_report'               => 'Visa rapport',
-    'total_unpaid_invoices'     => 'Totalt obetalda fakturor',
-    'total_unpaid_bills'        => 'Totalt obetalda räkningar',
+    'receivables'           => 'Fordringar',
+    'payables'              => 'Skulder',
+    'cash_flow'             => 'Kassaflöde',
+    'profit_loss'           => 'Resultaträkning',
+    'expenses_by_category'  => 'Utgifter efter kategori',
+    'account_balance'       => 'Kontosaldo',
+    'bank_feeds'            => 'Anslut bankkonton',
+    'currencies'            => 'Valutor',
+    'view_report'           => 'Visa rapport',
+    'total_unpaid_invoices' => 'Totalt obetalda fakturor',
+    'total_unpaid_bills'    => 'Totalt obetalda leverantörsfakturor',
 
     'description' => [
-        'receivables'           => 'Belopp som du ännu inte fått från dina kunder',
-        'payables'              => 'Belopp som du ännu inte betalat till dina leverantörer',
-        'cash_flow'             => 'Kassaflöde in och ut från ditt företag',
-        'profit_loss'           => 'Inkomster och utgifter inklusive obetalda fakturor och räkningar',
-        'expenses_by_category'  => 'Största utgifterna över olika kategorier',
-        'account_balance'       => 'Nuvarande saldo på dina bankkonton',
-        'bank_feeds'            => 'Importera dina transaktioner till Akaunting automatiskt </br>genom att ansluta dina bankkonton',
+        'receivables'          => 'Belopp som du ännu inte fått från dina kunder',
+        'payables'             => 'Belopp som du ännu inte betalat till dina leverantörer',
+        'cash_flow'            => 'Kassaflöde in och ut från ditt företag',
+        'profit_loss'          => 'Inkomster och utgifter inklusive obetalda fakturor och leverantörsfakturor',
+        'expenses_by_category' => 'Största utgifterna över olika kategorier',
+        'account_balance'      => 'Nuvarande saldo på dina bankkonton',
+        'bank_feeds'           => 'Importera dina transaktioner till Akaunting automatiskt <br />genom att ansluta dina bankkonton',
     ],
 
     'periods' => [
-        'overdue_1_30'          => '1-30 dagar försenade',
-        'overdue_31_60'         => '31-60 dagar försenade',
-        'overdue_61_90'         => '61-90 dagar försenade',
-        'overdue_91_un'         => '> 90 dagar försenade',
+        'overdue_1_30'      => '1-30 dagar försenade',
+        'overdue_31_60'     => '31-60 dagar försenade',
+        'overdue_61_90'     => '61-90 dagar försenade',
+        'overdue_91_un'     => '> 90 dagar försenade',
     ],
+
 ];

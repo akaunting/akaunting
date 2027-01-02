@@ -2,14 +2,13 @@
 
 return [
 
-    'bill_number'           => 'Fakturanummer',
+    'bill_number'           => 'Leverantörsfakturanummer',
     'bill_date'             => 'Fakturadatum',
-    'bill_amount'           => 'Räkningens belopp',
+    'bill_amount'           => 'Fakturabelopp',
     'total_price'           => 'Summa pris',
     'due_date'              => 'Förfallodatum',
     'order_number'          => 'Ordernummer',
     'bill_from'             => 'Faktura från',
-
     'quantity'              => 'Antal',
     'price'                 => 'Pris',
     'sub_total'             => 'Delsumma',
@@ -17,45 +16,44 @@ return [
     'item_discount'         => 'Radrabatt',
     'tax_total'             => 'Summa moms',
     'total'                 => 'Summa',
-
-    'item_name'             => 'Artikelnamn | Artikelnamn',
-    'recurring_bills'       => 'Återkommande räkning|Återkommande räkningar',
-
-    'show_discount'         => ':discount % Rabatt',
+    'item_name'             => 'Artikelnamn|Artikelnamn',
+    'recurring_bills'       => 'Återkommande leverantörsfaktura|Återkommande leverantörsfakturor',
+    'show_discount'         => ':discount % rabatt',
     'add_discount'          => 'Lägg till rabatt',
     'discount_desc'         => 'av delsumman',
-
     'payment_made'          => 'Betalning utförd',
     'payment_due'           => 'Betalning',
-    'amount_due'            => 'Fordran',
+    'amount_due'            => 'Belopp att betala',
     'paid'                  => 'Betald',
-    'histories'             => 'Historia',
+    'histories'             => 'Historik',
     'payments'              => 'Betalningar',
     'add_payment'           => 'Lägg till betalning',
     'mark_paid'             => 'Markera som betald',
-    'mark_received'         => 'Markerad som mottagen',
+    'mark_received'         => 'Markera som mottagen',
     'mark_cancelled'        => 'Markera som avbruten',
     'download_pdf'          => 'Ladda ner PDF',
-    'send_mail'             => 'Skicka E-post',
-    'create_bill'           => 'Skapa faktura',
-    'receive_bill'          => 'Mottag faktura',
+    'send_mail'             => 'Skicka e-post',
+    'create_bill'           => 'Skapa leverantörsfaktura',
+    'receive_bill'          => 'Ta emot leverantörsfaktura',
     'make_payment'          => 'Gör betalning',
 
     'form_description' => [
-        'billing'           => 'Faktureringsdetaljer visas i din räkning. Faktureringsdatum används i instrumentpanelen och rapporter. Välj det datum du räknar med att betala som förfallodatum.',
+        'billing'           => 'Faktureringsuppgifter visas på din leverantörsfaktura. Fakturadatum används i översikten och rapporter. Välj det datum du planerar att betala som förfallodatum.',
     ],
 
     'messages' => [
-        'draft'             => 'Detta är ett <b>DRAFT</b> förslag och kommer att stämmas av innan den mottages.',
+        'draft'             => 'Detta är ett <b>UTKAST</b> till leverantörsfaktura och syns i diagrammen först när den har markerats som mottagen.',
 
         'status' => [
-            'created'       => 'Skapad den :date',
+            'created'           => 'Skapad :date',
+
             'receive' => [
-                'draft'     => 'Inte skickat',
-                'received'  => 'Mottagen :date',
+                'draft'             => 'Ej mottagen',
+                'received'          => 'Mottagen :date',
             ],
+
             'paid' => [
-                'await'     => 'Väntar på betalning',
+                'await'             => 'Väntar på betalning',
             ],
         ],
     ],

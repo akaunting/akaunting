@@ -3,7 +3,7 @@
 return [
 
     'version'               => 'Version',
-    'powered'               => 'Powered By Akaunting',
+    'powered'               => 'Drivs av Akaunting',
     'link'                  => 'https://akaunting.com',
     'software'              => 'Fritt bokföringsprogram',
     'powered_by'            => 'Tillhandahålls av',
