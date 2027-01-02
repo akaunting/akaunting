@@ -12,42 +12,41 @@ return [
     'see_all_details'       => 'Se alla kontouppgifter',
     'all_payments'          => 'Logga in för att se alla betalningar',
     'received_date'         => 'Datum för mottagande',
-    'redirect_description'  => 'Du kommer att omdirigeras till :name webbplats för att göra betalningen.',
+    'redirect_description'  => 'Du omdirigeras till webbplatsen för :name för att slutföra betalningen.',
 
-    'last_payment'          => [
-        'title'             => 'Senaste betalningen gjordes',
+    'last_payment' => [
+        'title'             => 'Senaste betalning',
         'description'       => 'Du gjorde denna betalning :date',
-        'not_payment'       => 'Du har inte gjort någon betalning, ännu.',
+        'not_payment'       => 'Du har inte gjort någon betalning ännu.',
     ],
 
-    'outstanding_balance'   => [
-        'title'             => 'Utestående balans',
+    'outstanding_balance' => [
+        'title'             => 'Utestående saldo',
         'description'       => 'Ditt utestående saldo är:',
-        'not_payment'       => 'Du har inget utestående saldo, ännu.',
+        'not_payment'       => 'Du har inget utestående saldo ännu.',
     ],
 
-    'latest_invoices'       => [
+    'latest_invoices' => [
         'title'             => 'Senaste fakturorna',
-        'description'       => ':date - Du blev fakturerad med fakturanummer :invoice_nummer.',
-        'no_data'           => 'Du har inga fakturor, ännu.',
+        'description'       => ':date – Du fakturerades med fakturanummer :invoice_number.',
+        'no_data'           => 'Du har inga fakturor ännu.',
     ],
 
-    'invoice_history'       => [
+    'invoice_history' => [
         'title'             => 'Fakturahistorik',
-        'description'       => ':date - Du blev fakturerad med fakturanummer :invoice_nummer.',
-        'no_data'           => 'Du har ingen fakturahistorik, ännu.',
+        'description'       => ':date – Du fakturerades med fakturanummer :invoice_number.',
+        'no_data'           => 'Du har ingen fakturahistorik ännu.',
     ],
 
-    'payment_history'       => [
-        'title'             => 'Betalningshistorik',
-        'description'       => ':date - Du betalade :amount.',
-        'invoice_description'=> ':date - Du betalade :amount för fakturanummer :invoice_number.',
-
-        'no_data'           => 'Du har ingen betalningshistorik, ännu.',
+    'payment_history' => [
+        'title'               => 'Betalningshistorik',
+        'description'         => ':date - Du betalade :amount.',
+        'invoice_description' => ':date - Du betalade :amount för fakturanummer :invoice_number.',
+        'no_data'             => 'Du har ingen betalningshistorik ännu.',
     ],
 
-    'payment_detail'        => [
-        'description'       => ':date gjorde du en betalning på :amount för denna faktura.'
+    'payment_detail' => [
+        'description'       => ':date gjorde du en betalning på :amount för denna faktura.',
     ],
 
 ];

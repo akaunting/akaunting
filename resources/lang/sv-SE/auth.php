@@ -11,14 +11,14 @@ return [
     'remember_me'           => 'Kom ihåg mig',
     'forgot_password'       => 'Jag har glömt mitt lösenord',
     'reset_password'        => 'Återställ lösenord',
-    'change_password'       => 'Byt Lösenord',
+    'change_password'       => 'Byt lösenord',
     'enter_email'           => 'Ange din e-postadress',
-    'current_email'         => 'Aktuella e-post',
+    'current_email'         => 'Nuvarande e-postadress',
     'reset'                 => 'Återställ',
     'never'                 => 'aldrig',
     'landing_page'          => 'Landningssida',
     'personal_information'  => 'Personuppgifter',
-    'register_user'         => 'Registrera Användare',
+    'register_user'         => 'Registrera användare',
     'register'              => 'Registrera',
 
     'form_description' => [
@@ -33,24 +33,24 @@ return [
         'current'           => 'Nuvarande lösenord',
         'current_confirm'   => 'Bekräfta nuvarande lösenord',
         'new'               => 'Nytt lösenord',
-        'new_confirm'       => 'Ny lösenords bekräftelse',
+        'new_confirm'       => 'Bekräfta nytt lösenord',
     ],
 
     'error' => [
         'self_delete'       => 'Fel: Kan inte ta bort dig själv!',
-        'self_disable'      => 'Fel: Kan inte ta bort dig själv!',
-        'unassigned'        => 'Fel: Kan inte ta bort tilldelning för företag! Företaget: :company måste vara tilldelat till åtminstone en användare.',
-        'no_company'        => 'Fel: Inget företag som tilldelats ditt konto. Kontakta systemadministratören.',
+        'self_disable'      => 'Fel: Du kan inte inaktivera dig själv!',
+        'unassigned'        => 'Fel: Kan inte ta bort företagstilldelningen! Företaget :company måste vara tilldelat minst en användare.',
+        'no_company'        => 'Fel: Inget företag är tilldelat ditt konto. Kontakta systemadministratören.',
     ],
 
     'login_redirect'        => 'Verifiering klar! Du blir nu omdirigerad...',
     'failed'                => 'Dessa uppgifter stämmer inte överens med vårt register.',
-    'throttle'              => 'För många inloggningsförsök. Var vänlig försök igen om :seconds sekunder.',
+    'throttle'              => 'För många inloggningsförsök. Försök igen om :seconds sekunder.',
     'disabled'              => 'Detta konto är inaktiverat. Kontakta systemadministratören.',
 
     'notification' => [
-        'message_1'         => 'Du får detta mail eftersom vi fått en begäran om återställning av lösenord för ditt konto.',
-        'message_2'         => 'Om du inte har begärt en lösenordsåterställning, krävs ingen ytterligare åtgärd.',
+        'message_1'         => 'Du får det här e-postmeddelandet eftersom vi har tagit emot en begäran om att återställa lösenordet för ditt konto.',
+        'message_2'         => 'Om du inte har begärt en lösenordsåterställning krävs ingen ytterligare åtgärd.',
         'button'            => 'Återställ lösenordet',
     ],
 
@@ -69,24 +69,28 @@ return [
 
     'roles' => [
         'admin' => [
-            'name'          => 'Administratör',
-            'description'   => 'De får full tillgång till din Akaunting inklusive kunder, fakturor, rapporter, inställningar och appar.',
+            'name'              => 'Administratör',
+            'description'       => 'Får full åtkomst till Akaunting, inklusive kunder, fakturor, rapporter, inställningar och appar.',
         ],
+
         'manager' => [
-            'name'          => 'Föreståndare',
-            'description'   => 'De får full tillgång till din Akaunting, men kan inte hantera användare och appar.',
+            'name'              => 'Ansvarig',
+            'description'       => 'Får full åtkomst till Akaunting, men kan inte hantera användare och appar.',
         ],
+
         'customer' => [
-            'name'          => 'Kund',
-            'description'   => 'De kan komma åt Kundportalen och betala sina fakturor online via de betalningsmetoder du har konfigurerat.',
+            'name'              => 'Kund',
+            'description'       => 'Kan logga in i kundportalen och betala sina fakturor online med de betalningsmetoder du har konfigurerat.',
         ],
+
         'accountant' => [
-            'name'          => 'Revisor',
-            'description'   => 'De kan komma åt fakturor, transaktioner, rapporter och skapa bokföringsposter.',
+            'name'              => 'Redovisningskonsult',
+            'description'       => 'Kan komma åt fakturor, transaktioner och rapporter samt skapa verifikationer.',
         ],
+
         'employee' => [
-            'name'          => 'Anställd',
-            'description'   => 'De kan skapa utlägg och rapportera tid för tilldelade projekt, men kan bara se sin egen information.',
+            'name'              => 'Anställd',
+            'description'       => 'De kan skapa utlägg och rapportera tid för tilldelade projekt, men kan bara se sin egen information.',
         ],
     ],
 

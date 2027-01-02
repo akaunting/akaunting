@@ -10,7 +10,7 @@ return [
     'weekly'                => 'Veckovis',
     'monthly'               => 'Månadsvis',
     'yearly'                => 'Årligen',
-    'custom'                => 'Anpassa',
+    'custom'                => 'Anpassat',
     'days'                  => 'Dag(ar)',
     'weeks'                 => 'Vecka(or)',
     'months'                => 'Månad(er)',
@@ -27,10 +27,11 @@ return [
     'next_date'             => 'Nästa :date',
     'end'                   => 'Avsluta återkommande',
     'child'                 => ':url skapades automatiskt :date',
-    'message'               => 'Detta är ett återkommande :type och nästa :type genereras automatiskt den :date',
+    'message'               => 'Det här är en återkommande :type och nästa :type genereras automatiskt :date',
     'message_parent'        => 'Denna :type genererades automatiskt från :link',
-
+    'send_email_auto'       => 'Skicka e-post automatiskt',
     'frequency_type'        => 'Upprepa denna :type',
+    'custom_frequency_desc' => 'Upprepa varje :interval :frequency',
     'limit_date'            => 'Skapa första :type på',
     'limit_middle'          => 'och avsluta',
 
